@@ -56,6 +56,7 @@
   }
   const boton = (t, fn, clase = '') => h('button', {clase: 'mp-b ' + clase, type: 'button', disabled: !!ocupado, onclick: fn}, t);
 
+  const bien = () => !!revision && revision.archivos.ok && revision.asistente.ok && revision.claves.ok;
   function preparar() {
     const ip = h('input', {id: 'mp-ip', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '192.168.1.50', value: E.host});
     const pto = h('input', {id: 'mp-pto', type: 'text', inputmode: 'numeric', autocomplete: 'off', value: String(E.puerto)});
@@ -64,7 +65,8 @@
       E.host = host; E.puerto = pto.value;
       hacer('Revisando tu PS5…', async () => {
         revision = await pide('/api/taller/preparar', {host, puerto});
-        if (revision.archivos.ok && revision.asistente.ok && revision.claves.ok) { cambiar = false; lista = null; }
+        cambiar = true;                 // se queda aquí para que se vean las palomitas; sigue con Continuar
+        if (bien()) lista = null;
       });
     };
     const fila = (t, r) => h('li', {clase: r ? (r.ok ? 'mp-si' : 'mp-no') : ''}, h('strong', {}, t),
@@ -74,7 +76,9 @@
       h('p', {}, 'Con el jailbreak activo, abre en tu consola PS5 Web File Manager y manda el asistente de GarlicTransfer. Esto se configura una vez; los dos programas hay que abrirlos cada vez que reinicies la consola.'),
       h('div', {clase: 'mp-datos'}, h('label', {for: 'mp-ip'}, 'Dirección IP de la PS5', ip), h('label', {for: 'mp-pto'}, 'Puerto del administrador', pto)),
       h('ul', {clase: 'mp-rev'}, fila('Administrador de archivos', r.archivos), fila('Asistente de GarlicTransfer', r.asistente), fila('Archivo de claves', r.claves)),
-      boton('Revisar y guardar', va, 'mp-1'), E.lista && boton('Volver', () => { cambiar = false; pinta(); }));
+      bien() && h('p', {clase: 'mp-aviso'}, 'Todo listo. Tu PS5 quedó guardada.'),
+      boton(revision ? 'Revisar otra vez' : 'Revisar mi PS5', va, bien() ? '' : 'mp-1'),
+      bien() ? boton('Continuar', () => { cambiar = false; pinta(); }, 'mp-1') : E.lista && boton('Volver', () => { cambiar = false; pinta(); }));
   }
 
   function elegir() {
