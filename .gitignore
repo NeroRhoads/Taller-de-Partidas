@@ -6,3 +6,6 @@ build/
 *.glb
 modelos3d*.zip
 __pycache__/
+
+laptop/respaldos/
+codigo.txt

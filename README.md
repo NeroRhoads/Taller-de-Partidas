@@ -15,7 +15,7 @@ Si te sirve, apoya al autor original: https://savegarage.dev/support
   - [PS5 Web File Manager](https://github.com/owendswang/ps5-web-file-manager), para bajar y subir la partida (puerto 8888). Probado con la v1.17.
   - El asistente de [GarlicTransfer](https://github.com/earthonion/GarlicTransfer), para que tu consola descifre y cifre la partida (puertos 9022 y 9023).
 
-El teléfono solo hace conexiones de salida hacia la consola. Si usas VPN, permite en ella el acceso a la red local.
+El teléfono solo hace conexiones de salida hacia la consola (y hacia tu laptop, si activas las copias). Si usas VPN, permite en ella el acceso a la red local.
 
 ## Cómo se usa
 
@@ -36,6 +36,19 @@ respaldos que guarda dentro.
 - Después de subirla, la vuelve a bajar y comprueba que quedó idéntica.
 - Solo toca archivos de partidas de la historia de GTA VI.
 
+## Copias automáticas en tu computadora (opcional)
+
+La app puede mandar a tu computadora una copia de cada partida que bajas o subes, por la red de tu casa:
+
+1. En la computadora, con Python instalado, corre `python laptop/recibir.py --carpeta respaldos`. La primera vez, Windows
+   pregunta si lo permites en el Firewall; basta con redes privadas.
+2. En la app, abre **Mi PS5 → Enviar copias a mi laptop** y escribe la dirección y el código que muestra esa ventana.
+
+Cada copia queda en una carpeta con su fecha: `consola` (como estaba en la PS5, cifrada), `abierta` (descifrada, antes de
+editar), `editada` (descifrada, con tus cambios) y `subida` (lo que se subió, cifrada). Si la computadora está apagada, las
+copias esperan en el teléfono y se mandan después, con la app abierta. El receptor solo guarda: no borra, no reemplaza y no
+entrega archivos. Las copias viajan sin cifrar por tu red, así que úsalo solo en una red de confianza.
+
 ## Qué se ha probado en una PS5 real
 
 | Función | Estado |
@@ -44,6 +57,7 @@ respaldos que guarda dentro.
 | Dinero | Funciona |
 | Atuendos de Lucia hechos en el editor 3D | Funciona |
 | Atuendos de Jason, autos, misiones, peinados y lo demás | Sin probar con esta app |
+| Copias automáticas a la computadora | Probado solo con una PS5 simulada |
 
 ## Qué cambia respecto a Save Garage
 
@@ -51,6 +65,7 @@ respaldos que guarda dentro.
 - **Mi PS5:** una sola pantalla para preparar la consola, abrir, subir, restaurar y guardar copias.
 - **Sin lo que aquí no se usa:** Xbox, VODKA, inicio de sesión en GarlicSaves, vincular y la Transferencia de datos de la PS5.
   Todas las secciones de edición siguen disponibles.
+- **Copias a la computadora**, opcionales, por la red local.
 - Aparte de la red local, solo se conecta al archivo público de claves (raw.githubusercontent.com). No usa GarlicSaves,
   savegarage.dev ni el aviso de versiones nuevas.
 - **Practicar sin consola:** abre una partida inventada (`practica/SARC0001`) con sus propios datos y sin red.
@@ -73,8 +88,10 @@ reemplaza el anterior en Releases.
 | `src/Taller.kt` | La app de Android |
 | `python/taller.py` | Arranca el motor y limita a qué se puede conectar |
 | `python/consola.py` | Baja, respalda, sube y comprueba las partidas |
+| `python/laptop.py` | Manda las copias a la computadora |
+| `laptop/recibir.py` | Las recibe en la computadora |
 | `ui/mi-ps5.js` | La pantalla **Mi PS5** |
-| `pruebas/` | Pruebas con una PS5 simulada: `python pruebas/prueba_consola.py` |
+| `pruebas/` | Pruebas con una PS5 simulada: `python pruebas/prueba_consola.py` y `python pruebas/prueba_laptop.py` |
 
 ## Licencia
 

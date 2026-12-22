@@ -86,6 +86,7 @@
     const abrir = p => hacer('Bajando y descifrando ' + nombre(p.nombre) + '…', async () => {
       await pide('/api/taller/abrir', {ruta: p.ruta});
       await trabajo('enc-open');
+      await pide('/api/taller/copia-abierta', {}).catch(() => {});
       location.reload();
       await espera(8000);
     });
@@ -185,6 +186,42 @@
         h('strong', {}, nombre(r.nombre)), h('span', {}, 'Copia del ' + fecha(r.fecha) + ' · usuario ' + r.usuario + ' · tocar para restaurar'))))));
   }
 
+  /** Copias automáticas a la laptop. Es un extra: si falla, lo demás sigue igual. */
+  let laptopAbierta = false, lapIp = '', lapCod = '';
+  function enviarLaptop() {
+    if (E.practica || !E.laptop) return null;
+    const L = E.laptop;
+    const d = h('details', {open: laptopAbierta, ontoggle: () => { laptopAbierta = d.open; }},
+      h('summary', {}, L.activa ? 'Copias a mi laptop: ' + (L.pendientes ? L.pendientes + ' en espera' : 'al día') : 'Enviar copias a mi laptop'));
+    if (L.activa) {
+      d.append(h('div', {clase: 'mp-copias'},
+        h('p', {}, 'Cada vez que bajas o subes una partida, se manda una copia a ' + L.host + '. Si la laptop está apagada, espera aquí y se manda después, con la app abierta.'),
+        L.pendientes && L.error ? h('p', {}, L.error) : null,
+        L.pendientes ? boton('Mandar ahora', () => hacer('Mandando copias a tu laptop…', async () => {
+          const r = await pide('/api/taller/laptop-enviar', {});
+          aviso = r.pendientes ? {mal: true, texto: r.error || 'Quedaron copias en espera.'} : {texto: 'Listo: tu laptop ya tiene todas las copias.'};
+        })) : null,
+        boton('Dejar de enviar', () => {
+          if (confirm('¿Dejar de enviar copias a la laptop? Las que están en espera ya no se mandan. Tus respaldos del teléfono se quedan.')) hacer('Quitando…', () => pide('/api/taller/laptop-olvidar', {}));
+        })));
+    } else {
+      const ip = h('input', {id: 'mp-lip', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '192.168.1.20', value: lapIp, oninput: () => { lapIp = ip.value; }});
+      const cod = h('input', {id: 'mp-lcod', type: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ABCD-EFGH-JKLM', value: lapCod, oninput: () => { lapCod = cod.value; }});
+      d.append(h('div', {clase: 'mp-copias'},
+        h('p', {}, 'Abre el receptor en tu laptop y escribe aquí la dirección y el código que muestra. Van por el Wi-Fi de tu casa, sin internet.'),
+        h('div', {clase: 'mp-datos mp-lap'}, h('label', {for: 'mp-lip'}, 'Dirección de la laptop', ip), h('label', {for: 'mp-lcod'}, 'Código', cod)),
+        boton('Conectar con mi laptop', () => {
+          const datos = {host: ip.value.trim(), codigo: cod.value};
+          hacer('Buscando tu laptop…', async () => {
+            await pide('/api/taller/laptop-conectar', datos);
+            lapCod = '';
+            aviso = {texto: 'Listo: las copias se mandarán solas a tu laptop.'};
+          });
+        })));
+    }
+    return d;
+  }
+
   function pinta() {
     if (!E) return;
     const cuerpo = E.practica ? (E.hayAbierta ? regresar() : null) : !E.lista || cambiar ? preparar() : E.hayAbierta ? regresar() : elegir();
@@ -193,7 +230,7 @@
       h('header', {}, h('h2', {id: 'mp-t'}, E.practica ? 'Práctica' : 'Mi PS5'), h('button', {clase: 'mp-x', type: 'button', disabled: !!ocupado, 'aria-label': 'Cerrar', onclick: () => dlg.close()}, '✕')),
       h('div', {role: 'status', 'aria-live': 'polite'}, ocupado && h('p', {clase: 'mp-va'}, ocupado),
         aviso && h('p', {clase: aviso.mal ? 'mp-aviso mp-mal' : 'mp-aviso'}, aviso.texto, aviso.detalle && h('small', {}, aviso.detalle))),
-      ...[cuerpo, otra, !E.hayAbierta && delTelefono(), respaldos()].filter(Boolean),
+      ...[cuerpo, otra, !E.hayAbierta && delTelefono(), respaldos(), enviarLaptop()].filter(Boolean),
       ...(E.lista && !cambiar && !E.practica ? [h('p', {clase: 'mp-pie'}, 'PS5 en ' + E.host + ' ', h('button', {type: 'button', clase: 'mp-liga', disabled: !!ocupado, onclick: () => { cambiar = true; revision = null; pinta(); }}, 'Cambiar o revisar'))] : []));
   }
   async function mostrar() {

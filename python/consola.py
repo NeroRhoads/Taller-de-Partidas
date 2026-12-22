@@ -14,6 +14,8 @@ import time
 from pathlib import Path
 from urllib.parse import quote, urlencode, urlsplit
 
+import laptop
+
 PUERTO = 8888
 MAXIMO = 64 * 1024 * 1024
 RAIZ = '/user/home'
@@ -211,6 +213,7 @@ def respaldar(ruta, datos):
         _guarda(d / 'info.json', {'ruta': ruta, 'sha256': h, 'bytes': len(datos), 'fecha': int(time.time())})
     except OSError as e:
         raise Falla('respaldo', e)
+    laptop.encolar('consola', f.name, datos)
     return ident
 
 
@@ -264,6 +267,23 @@ def _abierta():
     return enc, app.enc_info(enc)
 
 
+def _descifrada():
+    """La partida abierta como quedó guardada en el teléfono: (nombre, contenido)."""
+    with app.LOCK:
+        s = app.STATE['slots'][0]
+        return s.get('inner') or 'SARC0000', app.local_result(s).read_bytes()
+
+
+def copia_abierta(_):
+    """La pantalla avisa cuando terminó de descifrar una partida: su copia legible también va a la laptop."""
+    if _abierta()[1] is not None:
+        try:
+            laptop.encolar('abierta', *_descifrada())
+        except Exception:
+            pass                            # es un extra: la partida ya está abierta
+    return {'ok': True}
+
+
 def estado(_=None):
     a = _lee(_ajustes(), {})
     enc, info = _abierta()
@@ -277,7 +297,8 @@ def estado(_=None):
             'hayAbierta': local, 'selectionId': sel, 'nombre': info['name'] if info else None, 'conOrigen': bool(o),
             'archivo': interior, 'guardadas': [{k: e[k] for k in ('id', 'name', 'modified', 'encrypted')}
                                                for e in app.local_edit_files() if e['platform'] in (None, 'ps5')][:20],
-            'cifrada': bool(((cifrada or {}).get('export') or {}).get('upToDate')), 'respaldos': lista_respaldos()[:20]}
+            'cifrada': bool(((cifrada or {}).get('export') or {}).get('upToDate')), 'respaldos': lista_respaldos()[:20],
+            'laptop': laptop.estado()}
 
 
 def preparar(b):
@@ -352,6 +373,11 @@ def subir(b):
     ident = reemplazar(administrador(), de['ruta'], datos, de['ahora'])
     de['ahora'] = huella(datos)
     _guarda(_origenes(), o)
+    try:
+        laptop.encolar('editada', *_descifrada())
+    except Exception:
+        pass                                # es un extra: la partida ya quedó en la consola
+    laptop.encolar('subida', nombre, datos)
     return {'ok': True, 'respaldo': ident, 'nombre': nombre, 'estado': estado()}
 
 
@@ -373,13 +399,17 @@ def restaurar(b):
 
 
 PRACTICA = False
-ACCIONES = {'preparar': preparar, 'partidas': partidas, 'abrir': abrir, 'subir': subir, 'restaurar': restaurar}
+ACCIONES = {'preparar': preparar, 'partidas': partidas, 'abrir': abrir, 'subir': subir, 'restaurar': restaurar, 'copia-abierta': copia_abierta,
+            'laptop-conectar': laptop.conectar, 'laptop-enviar': laptop.enviar, 'laptop-olvidar': laptop.olvidar}
 
 
 def instalar(motor, practica):
     """Agrega /api/taller/… al servidor del motor, con sus mismas reglas de quién puede pedir."""
     global app, PRACTICA
     app, PRACTICA = motor, practica
+    laptop.DATOS = Path(motor.DATA)
+    if not practica:
+        laptop.iniciar(motor.DATA)
     get, post = motor.H._do_get, motor.H._do_post
 
     def atender(h, accion, metodo):
@@ -403,6 +433,8 @@ def instalar(motor, practica):
                 UNO.release()
         except Falla as e:
             return h._send(409, {'error': e.codigo, 'mensaje': MENSAJES[e.codigo], 'detalle': e.detalle})
+        except laptop.FallaLaptop as e:
+            return h._send(409, {'error': e.codigo, 'mensaje': laptop.MENSAJES[e.codigo], 'detalle': e.detalle})
         except motor.Fail as e:
             texto = {'busy': 'Hay otro trabajo en curso. Espera a que termine.', 'worker_host': 'Escribe la dirección IP de tu PS5, por ejemplo 192.168.1.50.',
                      'not_signed_in': 'Falta preparar tu PS5: el asistente y el archivo de claves.'}.get(e.code, 'No se pudo completar.')

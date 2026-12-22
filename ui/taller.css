@@ -48,3 +48,4 @@
 .mp-copias { display: grid; gap: .6rem; }
 .mp-elige { display: grid; place-items: center; box-sizing: border-box; cursor: pointer; } .mp-archivo { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
 .mp-elige:focus-within { outline: 3px solid #ffd166; outline-offset: 2px; }
+.mp-lap { grid-template-columns: 1fr; }
