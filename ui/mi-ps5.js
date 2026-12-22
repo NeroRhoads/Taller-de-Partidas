@@ -38,13 +38,14 @@
     }
   }
   const fecha = s => new Date(s * 1000).toLocaleString('es-MX', {dateStyle: 'medium', timeStyle: 'short'});
-  const nombre = n => n === 'sdimg_sce_sdmemory' ? 'Autoguardado' : 'Guardado manual ' + (Number(n.slice(-4)) + 1);
+  const nombre = n => /sce_sdmemory|memory\.dat/.test(n) ? 'Autoguardado' : 'Guardado manual ' + (Number(n.slice(-4)) + 1);
   const sinGuardar = () => !!document.querySelector('[data-act="save"]:not([disabled])');
 
   let E = null, lista = null, revision = null, ocupado = '', aviso = null, cambiar = false, cerrado = false;
   const caja = h('div', {clase: 'mp-caja'});
   const dlg = h('dialog', {clase: 'mp', 'aria-labelledby': 'mp-t', 'data-no-i18n': ''}, caja);
-  const abre = h('button', {clase: 'mp-abre', type: 'button', 'data-no-i18n': '', onclick: () => mostrar()}, 'Mi PS5: abrir o regresar una partida');
+  const abre = h('button', {clase: 'mp-abre', type: 'button', 'data-no-i18n': '', onclick: () => mostrar()}, 'Mi PS5: abrir, subir o cerrar una partida');
+  document.addEventListener('click', e => { if (e.target.closest?.('[data-mp-abrir]')) mostrar(); });
   dlg.addEventListener('cancel', e => { if (ocupado) e.preventDefault(); });
 
   async function hacer(texto, fn) {
@@ -96,10 +97,57 @@
       boton(lista ? 'Actualizar la lista' : 'Buscar mis partidas', () => hacer('Buscando partidas en tu PS5…', async () => { lista = (await pide('/api/taller/partidas', {})).partidas; }), lista ? '' : 'mp-1'));
   }
 
+  /** Lo que ya está en el teléfono: partidas editadas antes y archivos sueltos. Funciona sin la PS5. */
+  function delTelefono() {
+    const NOMBRES = /sdimg_SAVEDATASARC\d{4}|sdimg_sce_sdmemory|SARC\d{4}|memory\.dat/;
+    const entra = async (ruta, cuerpo) => { await pide(ruta, cuerpo); location.reload(); await espera(8000); };
+    const sube = (ruta, f) => fetch(ruta, {method: 'POST', headers: {'Content-Type': 'application/octet-stream'}, body: f}).then(async r => {
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw {mensaje: 'Ese archivo no se pudo abrir como partida de GTA VI.', detalle: [j.error, j.detail].filter(Boolean).join(': ')};
+      return j;
+    });
+    const archivo = h('input', {type: 'file', class: 'mp-archivo', disabled: !!ocupado, onchange: () => {
+      const f = archivo.files[0], n = f && (f.name.match(NOMBRES) || [])[0];
+      if (!f) return;
+      hacer('Abriendo ' + f.name + '…', async () => {
+        if (!n) throw {mensaje: 'Elige un archivo que se llame como SARC0000, memory.dat o sdimg_SAVEDATASARC0000.'};
+        if (n.startsWith('sdimg_')) {
+          if (!E.lista) throw {mensaje: 'Ese archivo está cifrado. Para abrirlo, prepara antes tu PS5.'};
+          const j = await sube('/api/local-enc/inspect?name=' + encodeURIComponent(n), f);
+          await pide('/api/local-enc/open', {id: j.id, name: n});
+          await trabajo('enc-open');
+        } else await sube('/api/local-open?name=' + encodeURIComponent(n), f);
+        location.reload(); await espera(8000);
+      });
+    }});
+    return h('section', {}, h('h3', {}, 'En este teléfono'),
+      E.guardadas.length ? h('details', {open: E.practica}, h('summary', {}, 'Seguir con una que ya editaste (' + E.guardadas.length + ')'),
+        h('ul', {clase: 'mp-lista'}, E.guardadas.map(g => h('li', {}, h('button', {type: 'button', disabled: !!ocupado,
+          onclick: () => hacer('Abriendo…', () => entra('/api/local-reopen', {id: g.id}))},
+          h('strong', {}, nombre(g.name)), h('span', {}, 'Editada el ' + fecha(g.modified))))))) : null,
+      h('label', {clase: 'mp-b mp-elige'}, 'Abrir un archivo', archivo));
+  }
+
+  /** Copias en Descargas: la descifrada (para la laptop) y la cifrada (para ponerla a mano en la consola). */
+  function copias() {
+    const baja = (href, n) => h('a', {href, download: n}).click();
+    const revisa = fn => () => {
+      if (sinGuardar()) { aviso = {mal: true, texto: 'Tienes cambios sin guardar. Cierra esta ventana, guárdalos y vuelve.'}; pinta(); return; }
+      fn();
+    };
+    return h('details', {}, h('summary', {}, 'Guardar una copia en Descargas'), h('div', {clase: 'mp-copias'},
+      boton('Copia para la laptop (' + E.archivo + ')', revisa(() => baja('/api/local-file?selectionId=' + encodeURIComponent(E.selectionId), E.archivo))),
+      E.nombre && E.lista && boton('Copia cifrada para la consola', revisa(() => hacer('Cifrando en tu PS5…', async () => {
+        if (!E.cifrada) { await pide('/api/local-enc/export', {selectionId: E.selectionId, account: null}); await trabajo('enc-export'); }
+        baja('/api/local-enc/download?selectionId=' + encodeURIComponent(E.selectionId), E.nombre);
+      })))));
+  }
+
   function regresar() {
     if (!E.nombre || !E.conOrigen) return h('section', {}, h('h3', {}, 'Hay una partida abierta'),
-      h('p', {}, 'No se bajó con esta pantalla, así que no puedo regresarla directo. Para usar la lista de tu PS5, cierra antes ese archivo. Sus cambios guardados se quedan en el teléfono.'),
-      boton('Cerrar ese archivo', cerrar));
+      h('p', {}, E.practica ? 'En el modo de práctica no se usa la consola. Puedes guardar una copia o cerrarla para abrir otra.'
+        : 'No se bajó con esta pantalla, así que no puedo subirla directo. Puedes guardar una copia, o cerrarla para usar la lista de tu PS5. Los cambios que ya guardaste se quedan en el teléfono.'),
+      copias(), boton('Cerrar esta partida', cerrar));
     const listo = h('input', {type: 'checkbox', id: 'mp-ok', onchange: () => { sube.disabled = !listo.checked || !!ocupado; }});
     const sube = boton('Subir a mi PS5', () => {
       if (sinGuardar()) { aviso = {mal: true, texto: 'Tienes cambios sin guardar. Cierra esta ventana, toca "Guardar los cambios en esta partida" y vuelve.'}; pinta(); return; }
@@ -116,7 +164,7 @@
     sube.disabled = true;
     return h('section', {}, h('h3', {}, 'Regresa ' + nombre(E.nombre) + ' a tu PS5'),
       h('p', {}, 'Se cifra con los cambios que ya guardaste, se respalda lo que hay en la consola y luego se reemplaza. Si la partida cambió en la consola, no se sube nada.'),
-      h('label', {clase: 'mp-check', for: 'mp-ok'}, listo, 'Ya cerré GTA VI por completo'), sube, boton('Cerrar esta partida', cerrar));
+      h('label', {clase: 'mp-check', for: 'mp-ok'}, listo, 'Ya cerré GTA VI por completo'), sube, copias(), boton('Cerrar esta partida', cerrar));
   }
   const cerrar = () => {
     if (sinGuardar() && !confirm('Tienes cambios sin guardar. ¿Cerrar de todos modos?')) return;
@@ -124,7 +172,7 @@
   };
 
   function respaldos() {
-    if (!E.respaldos.length || !E.lista) return null;
+    if (!E.respaldos.length || !E.lista || E.practica) return null;
     const vuelve = r => {
       if (!confirm('¿Poner en la PS5 ' + nombre(r.nombre) + ' como estaba el ' + fecha(r.fecha) + '? Reemplaza la que está ahora, que también se respalda. Cierra GTA VI antes.')) return;
       hacer('Restaurando y comprobando… No cierres la app.', async () => {
@@ -139,24 +187,25 @@
 
   function pinta() {
     if (!E) return;
-    const cuerpo = !E.lista || cambiar ? preparar() : E.hayAbierta ? regresar() : elegir();
+    const cuerpo = E.practica ? (E.hayAbierta ? regresar() : null) : !E.lista || cambiar ? preparar() : E.hayAbierta ? regresar() : elegir();
+    const otra = !E.lista && !E.practica && E.hayAbierta ? h('div', {}, copias(), boton('Cerrar esta partida', cerrar)) : null;
     caja.replaceChildren(
-      h('header', {}, h('h2', {id: 'mp-t'}, 'Mi PS5'), h('button', {clase: 'mp-x', type: 'button', disabled: !!ocupado, 'aria-label': 'Cerrar', onclick: () => dlg.close()}, '✕')),
+      h('header', {}, h('h2', {id: 'mp-t'}, E.practica ? 'Práctica' : 'Mi PS5'), h('button', {clase: 'mp-x', type: 'button', disabled: !!ocupado, 'aria-label': 'Cerrar', onclick: () => dlg.close()}, '✕')),
       h('div', {role: 'status', 'aria-live': 'polite'}, ocupado && h('p', {clase: 'mp-va'}, ocupado),
         aviso && h('p', {clase: aviso.mal ? 'mp-aviso mp-mal' : 'mp-aviso'}, aviso.texto, aviso.detalle && h('small', {}, aviso.detalle))),
-      cuerpo, ...[respaldos()].filter(Boolean),
-      ...(E.lista && !cambiar ? [h('p', {clase: 'mp-pie'}, 'PS5 en ' + E.host + ' ', h('button', {type: 'button', clase: 'mp-liga', disabled: !!ocupado, onclick: () => { cambiar = true; revision = null; pinta(); }}, 'Cambiar o revisar'))] : []));
+      ...[cuerpo, otra, !E.hayAbierta && delTelefono(), respaldos()].filter(Boolean),
+      ...(E.lista && !cambiar && !E.practica ? [h('p', {clase: 'mp-pie'}, 'PS5 en ' + E.host + ' ', h('button', {type: 'button', clase: 'mp-liga', disabled: !!ocupado, onclick: () => { cambiar = true; revision = null; pinta(); }}, 'Cambiar o revisar'))] : []));
   }
   async function mostrar() {
+    if (!dlg.open && !ocupado) aviso = null;
     try { E = await pide('/api/taller/estado'); } catch { return; }
-    if (E.practica) return;
     pinta();
     if (!dlg.open) dlg.showModal();
   }
   async function inicio() {
     document.body.append(dlg);
     try { E = await pide('/api/taller/estado'); } catch { return; }
-    if (E.practica) return;
+    if (E.practica) abre.textContent = 'Abrir otra, guardar copia o cerrar';
     document.body.prepend(abre);
     if (!E.hayAbierta) mostrar();
   }

@@ -41,3 +41,10 @@
 .mp .mp-va { padding: .7rem .9rem; border-radius: 12px; background: #2a2558; color: #fff; }
 .mp-caja summary { min-block-size: 44px; align-content: center; cursor: pointer; } .mp-pie { font-size: .85rem; }
 .mp-liga { min-block-size: 44px; border: 0; background: none; color: #ff9fc2; font: inherit; text-decoration: underline; }
+/* pasos, estados y ayudas de lo que esta versión no usa. El crédito y el enlace de apoyo al autor siguen en el pie */
+#route, #status, #help-pill, #support-pill, .mast .lang, .foot-actions [data-view="help"], .sgpm-return-row { display: none !important; }
+.taller-inicio { display: grid; gap: .8rem; justify-items: start; margin-block: 1.2rem; padding: 1.2rem; border: 1px solid #3a3468; border-radius: 18px; background: #15132f; color: #f6f1ea; }
+.taller-inicio :is(h1, h2, p) { margin: 0; }
+.mp-copias { display: grid; gap: .6rem; }
+.mp-elige { display: grid; place-items: center; box-sizing: border-box; cursor: pointer; } .mp-archivo { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+.mp-elige:focus-within { outline: 3px solid #ffd166; outline-offset: 2px; }

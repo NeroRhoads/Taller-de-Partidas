@@ -2,26 +2,81 @@
 
 **Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)**
 
-Es una versión modificada de Save Garage para Android, **no la oficial**, y NotHGM no la hace, no la revisa ni le da soporte.
+Editor de partidas del modo historia de GTA VI para Android. Trabaja directo entre el teléfono y tu propia PS5, por la red
+de tu casa: sin root en el teléfono, sin cuentas y sin servidores de terceros.
+
+Es una versión modificada de Save Garage, **no la oficial**. NotHGM no la hace, no la revisa ni le da soporte.
 Si te sirve, apoya al autor original: https://savegarage.dev/support
 
-## Qué cambia respecto al original
+## Qué necesitas
 
-- Corre el motor de Save Garage dentro del teléfono (Python con Chaquopy) y muestra su página en un WebView.
-- Usa los modos para teléfono que ya trae el motor: sin procesos, sin curl, sin psutil y con los puertos de
-  Transferencia de datos movidos a 41004-41006 (Android no deja usar los menores a 1024).
-- Tu propia PS5 con jailbreak (helper de GarlicTransfer) puede hacer también el descifrado y el cifrado.
-- Solo se conecta a la red de casa y al archivo público de claves (raw.githubusercontent.com). No usa GarlicSaves,
+- Un teléfono Android en la misma red que la consola.
+- Una PS5 con jailbreak y estos dos programas abiertos. Hay que abrirlos otra vez cada vez que se reinicia la consola:
+  - [PS5 Web File Manager](https://github.com/owendswang/ps5-web-file-manager), para bajar y subir la partida (puerto 8888). Probado con la v1.17.
+  - El asistente de [GarlicTransfer](https://github.com/earthonion/GarlicTransfer), para que tu consola descifre y cifre la partida (puertos 9022 y 9023).
+
+El teléfono solo hace conexiones de salida hacia la consola. Si usas VPN, permite en ella el acceso a la red local.
+
+## Cómo se usa
+
+1. Instala el APK de [Releases](../../releases/latest).
+2. En **Mi PS5**, escribe la IP de la consola y toca **Revisar mi PS5**. Con las tres palomitas, toca **Continuar**.
+3. Con GTA VI cerrado, toca **Buscar mis partidas** y elige una.
+4. Haz tus cambios y toca **Guardar los cambios en esta partida**.
+5. Vuelve a **Mi PS5**, confirma que el juego está cerrado y toca **Subir a mi PS5**.
+6. Abre el juego y carga esa partida.
+
+**Guarda aparte una copia de tus partidas originales.** Editar partidas puede dañarlas, y desinstalar la app borra los
+respaldos que guarda dentro.
+
+## Cómo cuida la partida
+
+- Guarda un respaldo al bajarla y otro antes de reemplazarla. Se pueden restaurar desde la misma pantalla.
+- Si la partida cambió en la consola desde que se bajó, no sube nada.
+- Después de subirla, la vuelve a bajar y comprueba que quedó idéntica.
+- Solo toca archivos de partidas de la historia de GTA VI.
+
+## Qué se ha probado en una PS5 real
+
+| Función | Estado |
+|---|---|
+| Bajar, editar y regresar la partida | Funciona |
+| Dinero | Funciona |
+| Atuendos de Lucia hechos en el editor 3D | Funciona |
+| Atuendos de Jason, autos, misiones, peinados y lo demás | Sin probar con esta app |
+
+## Qué cambia respecto a Save Garage
+
+- El motor corre dentro del teléfono (Python con Chaquopy) y su página se muestra en un WebView.
+- **Mi PS5:** una sola pantalla para preparar la consola, abrir, subir, restaurar y guardar copias.
+- **Sin lo que aquí no se usa:** Xbox, VODKA, inicio de sesión en GarlicSaves, vincular y la Transferencia de datos de la PS5.
+  Todas las secciones de edición siguen disponibles.
+- Aparte de la red local, solo se conecta al archivo público de claves (raw.githubusercontent.com). No usa GarlicSaves,
   savegarage.dev ni el aviso de versiones nuevas.
-- Nombre, logo e ícono propios; en español de inicio.
 - **Practicar sin consola:** abre una partida inventada (`practica/SARC0001`) con sus propios datos y sin red.
-- **Modelos 3D del usuario:** la app los importa de un zip con `manifest.json`. Ningún modelo se incluye en este repo ni
-  en el APK, porque son material del juego.
+- **Editor 3D con modelos del usuario:** la app los importa de un zip con `manifest.json`.
+- Editor de atuendos acomodado para el teléfono, con los nombres de las prendas en español.
+- Nombre, logo e ícono propios; en español de inicio.
 
-El código de Save Garage no está en este repo: el workflow lo descarga en una versión fija (`SG_COMMIT`),
-`herramientas/adaptar.py` le aplica los cambios y lo mete en el APK. El arranque y los límites de red están en
-`python/taller.py`.
+## Qué no incluye este repo
+
+Ni el repo ni el APK incluyen modelos 3D del juego, claves ni partidas de nadie.
+
+## Cómo está hecho
+
+El código de Save Garage no está aquí: el workflow lo descarga en una versión fija (`SG_COMMIT`),
+`herramientas/adaptar.py` le aplica los cambios y lo mete en el APK. Cada cambio en `main` compila un APK nuevo y
+reemplaza el anterior en Releases.
+
+| Archivo | Qué hace |
+|---|---|
+| `src/Taller.kt` | La app de Android |
+| `python/taller.py` | Arranca el motor y limita a qué se puede conectar |
+| `python/consola.py` | Baja, respalda, sube y comprueba las partidas |
+| `ui/mi-ps5.js` | La pantalla **Mi PS5** |
+| `pruebas/` | Pruebas con una PS5 simulada: `python pruebas/prueba_consola.py` |
 
 ## Licencia
 
 GNU GPL v3 con los términos adicionales del archivo NOTICE de Save Garage, que va incluido en la app.
+Proyecto hecho por fans, sin relación con Rockstar Games ni Take-Two Interactive.

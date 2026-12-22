@@ -268,12 +268,15 @@ def estado(_=None):
     a = _lee(_ajustes(), {})
     enc, info = _abierta()
     with app.LOCK:
+        interior = app.STATE['slots'][0].get('inner') if app.STATE.get('localEdit') and app.STATE.get('slots') else None
         sel, local, cifrada = app.STATE.get('selectionId'), bool(app.STATE.get('localEdit')), app.STATE.get('encrypted')
     own = app.own_state()
     o = _lee(_origenes(), {}).get(info['sha256']) if info else None
     return {'practica': PRACTICA, 'host': a.get('host') or own.get('host') or '', 'puerto': a.get('puerto') or PUERTO,
             'claves': app.xbox_keys() is not None, 'lista': bool(a.get('host')) and app.own_alone(),
             'hayAbierta': local, 'selectionId': sel, 'nombre': info['name'] if info else None, 'conOrigen': bool(o),
+            'archivo': interior, 'guardadas': [{k: e[k] for k in ('id', 'name', 'modified', 'encrypted')}
+                                               for e in app.local_edit_files() if e['platform'] in (None, 'ps5')][:20],
             'cifrada': bool(((cifrada or {}).get('export') or {}).get('upToDate')), 'respaldos': lista_respaldos()[:20]}
 
 

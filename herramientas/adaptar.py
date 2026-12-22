@@ -38,6 +38,31 @@ cambia('ui/wardrobe/index.js', 'layoutFor(window.innerWidth || 1280)', 'layoutFo
 cambia('ui/wardrobe/index.js', 'setLayout(ctx, window.innerWidth);', 'setLayout(ctx, document.documentElement.clientWidth || window.innerWidth);')
 # calidad 3D Normal de inicio también en teléfonos (con 4 GB o menos, o si la vista se cae, sigue bajando sola a Simple)
 cambia('ui/quality3d.js', "return typeof e.matchMedia === 'function' && e.matchMedia('(max-width: 720px), (pointer: coarse)').matches;", 'return false;')
+# lo que esta versión no usa: Xbox, VODKA, GarlicSaves, vincular y la Transferencia de datos. Todas las secciones de edición siguen
+cambia('ui/app.js', '  function viewConnect() {\n', '''  function viewConnect() {
+    return `<section class="taller-inicio" data-no-i18n><h1>Abre una partida</h1>
+        <p>Baja una de tu PS5, sigue con una que ya tengas en el teléfono o abre un archivo.</p>
+        <button type="button" class="mp-b mp-1" data-mp-abrir>Elegir partida</button></section>`;
+''')
+cambia('ui/app.js', '${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)}',
+       '<section class="taller-inicio" data-no-i18n><h2 class="h3">Cuando termines</h2><p>Guarda tus cambios y luego súbela a tu PS5 o guarda una copia.</p><button type="button" class="mp-b mp-1" data-mp-abrir>Subir, guardar copia o cerrar</button></section>')
+cambia('ui/app.js', 'const direct = !xboxUI() && st.localEdit && !st.encrypted', 'const direct = false && st.localEdit && !st.encrypted')
+cambia('ui/app.js', "'Export the file, or prepare to send it to the PS5.'", "'Para subirla o guardar una copia, toca la barra de arriba.'")
+cambia('ui/app.js', '${supportNudge()}<section class="hub"', '<section class="hub"')
+cambia('ui/app.js', '  const stepGuide = topic => guideUrl(topic) ?', '  const stepGuide = topic => false && guideUrl(topic) ?')
+cambia('ui/app.js', "{help: ['connect', 'not-listed']}]];", "{help: ['connect', 'not-listed']}]].filter(f => !f[2].view && !['send', 'connect'].includes(f[2].help?.[0]));")
+cambia('ui/app.js', '    const list = FIND.map(([t, w, k, go]) => ({t, w, k, go}));',
+       "    const list = FIND.filter(f => (f[3].tab && f[3].open !== 'platOut') || f[3].view === 'credits' || f[3].help?.[0] === 'edit').map(([t, w, k, go]) => ({t, w, k, go}));")
+cambia('ui/app.js', '    for (const [g, name, , , answers] of HELP)\n', "    for (const [g, name, , , answers] of HELP.filter(x => x[0] === 'edit'))\n")
+# el crédito que pide el NOTICE, también dentro de Créditos; sin la invitación al Discord de Save Garage, que no es de esta versión
+cambia('ui/app.js', """<p class="note">Come say hello in the Save Garage community: <a href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">${esc('Join our Discord')}</a></p>""",
+       """<p data-no-i18n>Taller de Partidas es una versión modificada, no la oficial. NotHGM no la hace, no la revisa ni le da soporte.<br><a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener noreferrer">Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</a></p>""")
+# los nombres de las prendas en español también en la ventana Escribir
+cambia('ui/wardrobe/index.js', "name: ctx.data?.item?.(id, who)?.name || ''}", "name: ctx.nombres?.[id] || ctx.data?.item?.(id, who)?.name || ''}")
+cambia('ui/wardrobe/index.js', '    const d = ctx.builder.diff(who), check = me.ui.check[who]', '''    const d = ctx.builder.diff(who);
+    try { ctx.nombres = await ctx.data.names([...d.added, ...d.removed, ...d.changed.map(c => c.id), ...o.pieces.map(p => p.id)], who); } catch { ctx.nombres = null; }
+    if (!dlg.open || current !== me) return;
+    const check = me.ui.check[who]''')
 cambia('ui/index.html', '<title>Save Garage</title>', '<title>Taller de Partidas</title>')
 cambia('ui/index.html', '<img src="art/wordmark.svg" alt="Save Garage" width="182" height="30">',
        '<img src="taller-logo.svg" alt="Taller de Partidas" width="214" height="30">')
