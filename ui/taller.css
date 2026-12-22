@@ -1,4 +1,10 @@
 /* Taller de Partidas: lo que solo tiene sentido en la versión oficial de Save Garage no se muestra aquí. */
 #vip-pill, #discord-pill, [data-act="vip"], #update, #update-pill, #updates-pill, [data-act="discord"], a[href*="discord."] { display: none !important; }
-.taller-practica { position: fixed; left: 50%; top: 4px; transform: translateX(-50%); z-index: 60; margin: 0; padding: 2px 10px; border-radius: 99px;
-  font-size: 11px; font-weight: 700; white-space: nowrap; pointer-events: none; opacity: .92; background: #ffd166; color: #1b1400; }
+.taller-practica { margin: 0; padding: 3px 10px; text-align: center; font-size: 12px; font-weight: 700; background: #ffd166; color: #1b1400; }
+.wdx-shell[data-wdx-layout="phone"] .wdx-tab { font-size: .7rem; }
+/* en el teléfono, las categorías en una fila que se desliza, para que la ropa se vea sin bajar */
+.wdx-shell[data-wdx-layout="phone"] .wdx-br-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.wdx-shell[data-wdx-layout="phone"] .wdx-br-cats > * { flex: none; }
+.wdx-shell[data-wdx-layout="phone"] .wdx-br-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.wdx-shell[data-wdx-layout="phone"] .wdx-br-tools > * { flex: none; }
+.wdx-shell[data-wdx-full="true"][data-wdx-layout="phone"][data-wdx-sheet="half"] { --wdx-sheet-h: 42dvh; }

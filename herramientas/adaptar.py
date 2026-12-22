@@ -32,6 +32,12 @@ cambia('engine/app.py', '\n    UPDATER.start()\n', '\n')                       #
 # ---- interfaz
 cambia('ui/i18n.js', "localStorage.getItem(KEY) || 'en'", "localStorage.getItem(KEY) || 'es'")          # en español de inicio
 cambia('ui/app.js', "NW3.on = localStorage.getItem(NW3_KEY) === '1'", "NW3.on = localStorage.getItem(NW3_KEY) !== '0'")   # el guardarropa 3D, activo
+# en Android la página se ensancha un momento al abrir el editor 3D y este se quedaba con el diseño de tableta
+cambia('ui/index.html', 'content="width=device-width, initial-scale=1"', 'content="width=device-width, initial-scale=1, minimum-scale=1"')
+cambia('ui/wardrobe/index.js', 'layoutFor(window.innerWidth || 1280)', 'layoutFor(document.documentElement.clientWidth || window.innerWidth || 1280)')
+cambia('ui/wardrobe/index.js', 'setLayout(ctx, window.innerWidth);', 'setLayout(ctx, document.documentElement.clientWidth || window.innerWidth);')
+# calidad 3D Normal de inicio también en teléfonos (con 4 GB o menos, o si la vista se cae, sigue bajando sola a Simple)
+cambia('ui/quality3d.js', "return typeof e.matchMedia === 'function' && e.matchMedia('(max-width: 720px), (pointer: coarse)').matches;", 'return false;')
 cambia('ui/index.html', '<title>Save Garage</title>', '<title>Taller de Partidas</title>')
 cambia('ui/index.html', '<img src="art/wordmark.svg" alt="Save Garage" width="182" height="30">',
        '<img src="taller-logo.svg" alt="Taller de Partidas" width="214" height="30">')
