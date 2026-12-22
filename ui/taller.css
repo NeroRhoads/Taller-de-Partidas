@@ -8,3 +8,4 @@
 .wdx-shell[data-wdx-layout="phone"] .wdx-br-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .wdx-shell[data-wdx-layout="phone"] .wdx-br-tools > * { flex: none; }
 .wdx-shell[data-wdx-full="true"][data-wdx-layout="phone"][data-wdx-sheet="half"] { --wdx-sheet-h: 42dvh; }
+@media (max-width: 420px) { .brand img { inline-size: 172px; block-size: auto; } }
