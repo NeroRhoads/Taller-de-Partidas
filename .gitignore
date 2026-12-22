@@ -1,0 +1,8 @@
+assets/sg.zip
+*.jks
+build/
+.gradle/
+*.apk
+*.glb
+modelos3d*.zip
+__pycache__/

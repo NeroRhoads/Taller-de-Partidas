@@ -1,6 +1,6 @@
 name: Compilar APK
 
-# Descarga Save Garage en una versión fija, le aplica el cambio para usar tu propia PS5 con jailbreak,
+# Descarga Save Garage en una versión fija, la adapta con herramientas/adaptar.py,
 # lo mete en el APK y publica el resultado en el release "apk-ultima" (sin artifacts).
 
 on:
@@ -49,29 +49,10 @@ jobs:
           git checkout -q FETCH_HEAD
           git log -1 --format='Save Garage %H (%ci)'
 
-      - name: Quitar el candado de build oficial para el cifrado con tu PS5
+      - name: Adaptar Save Garage y empaquetarlo en assets/sg.zip
         run: |
-          cd /tmp/sg
-          linea='keys = _codec_keys() if relayworker.load_token() else None'
-          if ! grep -qF "$linea" engine/app.py; then
-            echo "::error::No encontré la línea a cambiar en engine/app.py (¿cambió Save Garage?)"
-            exit 1
-          fi
-          sed -i "s/keys = _codec_keys() if relayworker.load_token() else None/keys = _codec_keys()/" engine/app.py
-          grep -n "keys = _codec_keys()" engine/app.py
-
-      - name: Empaquetar el motor en assets/sg.zip
-        run: |
-          rm -rf /tmp/pkg && mkdir -p /tmp/pkg assets
-          cd /tmp/sg
-          cp -a engine vendor ui NOTICE LICENSE CREDITS.md /tmp/pkg/
-          cat > /tmp/pkg/MODIFICADO.txt <<'EOF'
-          Taller de Partidas es una versión modificada de Save Garage, no la oficial.
-          Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
-          Cambio: engine/app.py deja que tu propia PS5 con jailbreak haga el cifrado sin build oficial.
-          Apoya al autor original: https://savegarage.dev/support
-          EOF
-          find /tmp/pkg -name __pycache__ -prune -exec rm -rf {} +
+          mkdir -p assets
+          python herramientas/adaptar.py /tmp/sg /tmp/pkg
           cd /tmp/pkg && zip -qr -9 "$GITHUB_WORKSPACE/assets/sg.zip" .
           ls -la "$GITHUB_WORKSPACE/assets/sg.zip"
 
@@ -103,5 +84,5 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$(git rev-parse HEAD)" \
             --title "Taller de Partidas v${{ github.run_number }}" \
-            --notes "Versión 0.1.${{ github.run_number }} · Save Garage ${SG_COMMIT:0:7} · compilada $(date -u '+%Y-%m-%d %H:%M UTC')" \
+            --notes "Versión 0.2.${{ github.run_number }} · Save Garage ${SG_COMMIT:0:7} · compilada $(date -u '+%Y-%m-%d %H:%M UTC')" \
             --latest

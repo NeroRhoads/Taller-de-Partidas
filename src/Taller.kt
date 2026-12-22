@@ -4,6 +4,7 @@ package com.nerorhoads.taller
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -14,6 +15,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -26,6 +28,9 @@ import android.os.PowerManager
 import android.provider.MediaStore
 import android.util.Base64
 import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.URLUtil
@@ -34,6 +39,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.chaquo.python.Python
@@ -49,6 +58,67 @@ import java.util.zip.ZipInputStream
 const val PUERTO = 7283
 const val INICIO = "http://127.0.0.1:7283/"
 const val CARPETA = "TallerDePartidas"
+const val PRACTICA = "practica"
+const val ELEGIR_ARCHIVO = 7
+const val ELEGIR_MODELOS = 8
+val FONDO = Color.rgb(16, 15, 39)
+
+/** Los modelos 3D del usuario: un zip con manifest.json que se guarda en el espacio privado de la app. */
+object Modelos {
+    private const val MAX_BYTES = 4L * 1024 * 1024 * 1024
+
+    fun carpeta(ctx: Context) = File(ctx.filesDir, "modelos")
+    fun hay(ctx: Context) = File(carpeta(ctx), "manifest.json").isFile
+
+    /** Extrae el zip aparte y solo reemplaza los modelos anteriores si quedó completo. Devuelve cuántos archivos trae. */
+    fun importar(ctx: Context, uri: Uri, avance: (Long) -> Unit): Int {
+        val nueva = File(ctx.filesDir, "modelos.nueva")
+        nueva.deleteRecursively()
+        nueva.mkdirs()
+        val base = nueva.canonicalPath + File.separator
+        var archivos = 0
+        var total = 0L
+        try {
+            val entrada = ctx.contentResolver.openInputStream(uri) ?: throw IllegalStateException("no se pudo abrir el archivo")
+            ZipInputStream(entrada.buffered()).use { zip ->
+                val trozo = ByteArray(1 shl 16)
+                while (true) {
+                    val e = zip.nextEntry ?: break
+                    val f = File(nueva, e.name.replace('\\', '/'))
+                    if (e.isDirectory || !f.canonicalPath.startsWith(base)) continue
+                    if (f.extension.lowercase() !in setOf("glb", "json", "webp", "png")) continue
+                    f.parentFile?.mkdirs()
+                    f.outputStream().use { salida ->
+                        while (true) {
+                            val n = zip.read(trozo)
+                            if (n < 0) break
+                            total += n
+                            if (total > MAX_BYTES) throw IllegalStateException("el zip es demasiado grande")
+                            salida.write(trozo, 0, n)
+                        }
+                    }
+                    if (++archivos % 20 == 0) avance(total)
+                }
+            }
+            // el manifest puede venir en la raíz o dentro de una sola carpeta
+            val raiz = if (File(nueva, "manifest.json").isFile) nueva
+            else nueva.listFiles()?.singleOrNull { it.isDirectory && File(it, "manifest.json").isFile }
+                ?: throw IllegalStateException("ese zip no trae manifest.json")
+            val vieja = File(ctx.filesDir, "modelos.vieja")
+            vieja.deleteRecursively()
+            val actual = carpeta(ctx)
+            if (actual.exists() && !actual.renameTo(vieja)) throw IllegalStateException("no se pudo reemplazar la carpeta anterior")
+            if (!raiz.renameTo(actual)) {
+                vieja.renameTo(actual)
+                throw IllegalStateException("no se pudo guardar la carpeta nueva")
+            }
+            vieja.deleteRecursively()
+            return archivos
+        } finally {
+            nueva.deleteRecursively()
+        }
+    }
+}
 
 /** El motor de Python: se extrae de assets/sg.zip la primera vez (y en cada actualización) y corre en un hilo. */
 object Motor {
@@ -78,11 +148,13 @@ object Motor {
         return raiz
     }
 
-    fun iniciar(ctx: Context) {
+    /** En práctica usa otra carpeta de datos: nunca se mezcla con las partidas de verdad. */
+    fun iniciar(ctx: Context, practica: Boolean) {
         val raiz = preparar(ctx)
-        val datos = File(ctx.filesDir, "datos")
+        val datos = File(ctx.filesDir, if (practica) "datos-practica" else "datos")
+        val modelos = if (Modelos.hay(ctx)) Modelos.carpeta(ctx).absolutePath else ""
         if (!Python.isStarted()) Python.start(AndroidPlatform(ctx))
-        Python.getInstance().getModule("taller").callAttr("start", raiz.absolutePath, datos.absolutePath)
+        Python.getInstance().getModule("taller").callAttr("start", raiz.absolutePath, datos.absolutePath, modelos, practica)
     }
 
     fun listo(): Boolean = try {
@@ -126,16 +198,24 @@ class MotorService : Service() {
         @Suppress("DEPRECATION")
         wifi = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "taller:wifi").apply { acquire() }
         multicast = wm.createMulticastLock("taller:ps5").apply { setReferenceCounted(false); acquire() }
-        Thread {
-            try {
-                Motor.iniciar(this)
-            } catch (e: Throwable) {
-                Motor.error = e.stackTraceToString()
-            }
-        }.start()
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = START_STICKY
+    private var arrancado = false
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!arrancado) {
+            arrancado = true
+            val practica = intent?.getBooleanExtra(PRACTICA, false) ?: false
+            Thread {
+                try {
+                    Motor.iniciar(this, practica)
+                } catch (e: Throwable) {
+                    Motor.error = e.stackTraceToString()
+                }
+            }.start()
+        }
+        return START_NOT_STICKY      // no revive solo: el modo se elige en la pantalla de inicio
+    }
 
     override fun onDestroy() {
         cpu?.release()
@@ -151,20 +231,141 @@ class MainActivity : Activity() {
     private var elegir: ValueCallback<Array<Uri>>? = null
     private val ui = Handler(Looper.getMainLooper())
 
+    private lateinit var marco: FrameLayout
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        startForegroundService(Intent(this, MotorService::class.java))
+        marco = FrameLayout(this).apply { setBackgroundColor(FONDO) }
+        // el contenido no queda debajo de la barra de estado, la de navegación ni el teclado
+        marco.setOnApplyWindowInsetsListener { v, insets ->
+            if (Build.VERSION.SDK_INT >= 30) {
+                val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+                v.setPadding(b.left, b.top, b.right, b.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            }
+            insets
+        }
+        setContentView(marco)
+        // si Android cerró la pantalla pero el motor sigue vivo, se vuelve directo a la página
+        Thread {
+            val listo = Motor.listo()
+            ui.post { if (listo) abrirPagina() else mostrarInicio() }
+        }.start()
+    }
+
+    private fun poner(v: View) {
+        marco.removeAllViews()
+        marco.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
+
+    private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
+
+    private fun letrero(texto: String, tam: Float, color: Int = Color.WHITE) = TextView(this).apply {
+        text = texto
+        textSize = tam
+        setTextColor(color)
+        setPadding(0, dp(4), 0, dp(4))
+    }
+
+    private fun boton(titulo: String, relleno: Int, tinta: Int, alTocar: () -> Unit) = Button(this).apply {
+        text = titulo
+        isAllCaps = false
+        textSize = 17f
+        setTextColor(tinta)
+        background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(relleno) }
+        minHeight = dp(56)
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(18) }
+        setOnClickListener { alTocar() }
+    }
+
+    private fun mostrarInicio() {
+        val gris = Color.rgb(190, 186, 214)
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(32), dp(24), dp(24))
+        }
+        col.addView(letrero("Taller de Partidas", 30f))
+        col.addView(letrero("Partidas del modo historia de GTA VI en PS5", 15f, gris))
+        col.addView(boton("Trabajar con mi PS5", Color.rgb(255, 77, 141), Color.WHITE) { arrancar(false) })
+        col.addView(letrero("Conecta, descarga, edita y regresa tu partida. También abre las que ya descargaste.", 14f, gris))
+        col.addView(boton("Practicar sin consola", Color.rgb(255, 209, 102), Color.rgb(27, 20, 0)) { arrancar(true) })
+        col.addView(letrero("Abre una partida inventada. No usa la red ni toca tus partidas.", 14f, gris))
+        val hay = Modelos.hay(this)
+        col.addView(boton(if (hay) "Cambiar los modelos 3D" else "Importar los modelos 3D", Color.rgb(58, 52, 104), Color.WHITE) { pedirModelos() })
+        col.addView(letrero(if (hay) "Modelos 3D listos." else "Elige el archivo modelos3d.zip que copiaste al teléfono. Sin él, la app funciona sin vista 3D.", 14f, gris))
+        col.addView(letrero("Versión modificada de Save Garage, no la oficial.\nBased on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)", 12f, gris).apply {
+            setPadding(0, dp(36), 0, 0)
+            setOnClickListener { abrirAfuera(Uri.parse("https://github.com/NotHGM/save-garage")) }
+        })
+        poner(ScrollView(this).apply { addView(col) })
+    }
+
+    private fun arrancar(practica: Boolean) {
+        startForegroundService(Intent(this, MotorService::class.java).putExtra(PRACTICA, practica))
+        mostrarEstado("Iniciando el motor…\n(la primera vez tarda un poco)")
+        esperarMotor()
+    }
+
+    private fun mostrarEstado(texto: String) {
         estado = TextView(this).apply {
-            text = "Iniciando el motor…\n(la primera vez tarda un poco)"
+            text = texto
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(16, 15, 39))
             textSize = 16f
-            setPadding(40, 40, 40, 40)
+            setPadding(dp(16), dp(16), dp(16), dp(16))
         }
-        setContentView(estado)
-        esperarMotor()
+        poner(ScrollView(this).apply { isFillViewport = true; addView(estado) })
+    }
+
+    private fun pedirModelos() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(i, ELEGIR_MODELOS)
+        } catch (e: Exception) {
+            avisar("No hay app para elegir archivos")
+        }
+    }
+
+    private fun importarModelos(uri: Uri) {
+        mostrarEstado("Importando los modelos 3D…")
+        Thread {
+            val texto = try {
+                val n = Modelos.importar(applicationContext, uri) { b -> ui.post { estado.text = "Importando los modelos 3D…\n${b / 1_000_000} MB" } }
+                "Listo: $n archivos importados"
+            } catch (e: Throwable) {
+                "No se pudieron importar: ${e.message}"
+            }
+            ui.post {
+                avisar(texto)
+                mostrarInicio()
+            }
+        }.start()
+    }
+
+    /** Python solo arranca una vez por proceso, así que cambiar de modo es cerrar la app y volver a abrirla. */
+    private fun volverAlInicio() {
+        AlertDialog.Builder(this)
+            .setTitle("¿Volver al inicio?")
+            .setMessage("Se cierra el motor. Si hay una descarga o un envío en curso, se interrumpe.")
+            .setPositiveButton("Volver al inicio") { _, _ ->
+                stopService(Intent(this, MotorService::class.java))
+                startActivity(Intent.makeRestartActivityTask(componentName))
+                Runtime.getRuntime().exit(0)
+            }
+            .setNegativeButton("Seguir aquí", null)
+            .show()
+    }
+
+    private fun abrirAfuera(u: Uri) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, u))
+        } catch (e: Exception) {
+            avisar("No hay app para abrir $u")
+        }
     }
 
     private fun esperarMotor() {
@@ -202,18 +403,14 @@ class MainActivity : Activity() {
             setSupportMultipleWindows(false)
             allowFileAccess = false
         }
-        web.setBackgroundColor(Color.rgb(16, 15, 39))
+        web.setBackgroundColor(FONDO)
         // El puente que espera ui/android-shell.js para guardar archivos en Descargas
         web.addJavascriptInterface(Puente(), "SaveGarageAndroid")
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
                 if (u.host == "127.0.0.1" && u.port == PUERTO) return false
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, u))
-                } catch (e: Exception) {
-                    avisar("No hay app para abrir $u")
-                }
+                abrirAfuera(u)
                 return true
             }
         }
@@ -221,11 +418,12 @@ class MainActivity : Activity() {
             override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 elegir?.onReceiveValue(null)
                 elegir = callback
-                val intent = params.createIntent().apply {
+                // cualquier tipo: las partidas (SARC0001, memory.dat) no tienen uno que Android conozca
+                val intent = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").apply {
                     if (params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                 }
                 return try {
-                    startActivityForResult(intent, 7)
+                    startActivityForResult(intent, ELEGIR_ARCHIVO)
                     true
                 } catch (e: Exception) {
                     elegir = null
@@ -236,13 +434,18 @@ class MainActivity : Activity() {
         web.setDownloadListener { url, _, disposition, mime, _ ->
             if (url.startsWith("http://127.0.0.1:$PUERTO/")) descargar(url, URLUtil.guessFileName(url, disposition, mime))
         }
-        setContentView(web)
+        poner(web)
         web.loadUrl(INICIO)
     }
 
     @Deprecated("Activity sin AndroidX")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode != 7) return super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == ELEGIR_MODELOS) {
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null) importarModelos(uri)
+            return
+        }
+        if (requestCode != ELEGIR_ARCHIVO) return super.onActivityResult(requestCode, resultCode, data)
         val uris = mutableListOf<Uri>()
         if (resultCode == RESULT_OK && data != null) {
             val clip = data.clipData
@@ -255,7 +458,11 @@ class MainActivity : Activity() {
 
     @Deprecated("Activity sin AndroidX")
     override fun onBackPressed() {
-        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
+        when {
+            !::web.isInitialized -> super.onBackPressed()
+            web.canGoBack() -> web.goBack()
+            else -> volverAlInicio()
+        }
     }
 
     private fun avisar(texto: String) = ui.post { Toast.makeText(this, texto, Toast.LENGTH_LONG).show() }

@@ -16,7 +16,7 @@ android {
         targetSdk = 35
         // Cada compilación de GitHub Actions sube el número de versión: se actualiza sin desinstalar
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "0.1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        versionName = "0.2." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
@@ -41,6 +41,7 @@ android {
         manifest.srcFile("AndroidManifest.xml")
         java.srcDirs("src")
         assets.srcDirs("assets")
+        res.srcDirs("res")
     }
 
     compileOptions {
