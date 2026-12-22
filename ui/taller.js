@@ -4,10 +4,11 @@
 // apoyar al autor o sobre la versión oficial conservan el nombre original, como pide el NOTICE.
 (() => {
   'use strict';
-  const VIEJO = /Save Garage/g, NUEVO = 'Taller de Partidas';
+  const VIEJO = /Save Garage(?! Pairing)/g, NUEVO = 'Taller de Partidas';
   const LEGAL = /NotHGM|Based on|©|savegarage\.dev|official|oficial|support|apoy|VIP|Discord|GitHub/i;
   const SALTA = 'script,style,textarea,.legal,.credit,[data-taller-legal]';
   const ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
+  // "Save Garage Pairing" es como sale en la lista de la PS5: no se cambia
   const cambia = t => (t && t.includes('Save Garage') && !LEGAL.test(t) ? t.replace(VIEJO, NUEVO) : t);
   function texto(n) {
     if (!n.data.includes('Save Garage') || n.parentElement?.closest(SALTA)) return;

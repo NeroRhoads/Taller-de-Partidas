@@ -42,18 +42,18 @@ cambia('ui/index.html', '<title>Save Garage</title>', '<title>Taller de Partidas
 cambia('ui/index.html', '<img src="art/wordmark.svg" alt="Save Garage" width="182" height="30">',
        '<img src="taller-logo.svg" alt="Taller de Partidas" width="214" height="30">')
 cambia('ui/index.html', '  <script defer src="i18n.js"></script>',
-       '  <link rel="stylesheet" href="taller.css">\n  <script defer src="i18n.js"></script>\n  <script defer src="taller.js"></script>')
+       '  <link rel="stylesheet" href="taller.css">\n  <script defer src="i18n.js"></script>\n  <script defer src="taller.js"></script>\n  <script defer src="mi-ps5.js"></script>')
 cambia('ui/index.html', '  <footer class="foot">\n', '''  <footer class="foot">
     <p class="credit" data-no-i18n><strong>Taller de Partidas es una versión modificada de Save Garage, no la oficial.</strong> NotHGM no la hace, no la revisa ni le da soporte.<br>
     <a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</a></p>
 ''')
-for f in ('taller.css', 'taller.js', 'taller-logo.svg'):
+for f in ('taller.css', 'taller.js', 'mi-ps5.js', 'taller-logo.svg'):
     shutil.copy2(AQUI / 'ui' / f, sal / 'ui' / f)
 (sal / 'practica').mkdir()
 shutil.copy2(AQUI / 'practica/SARC0001', sal / 'practica/SARC0001')
 (sal / 'MODIFICADO.txt').write_text('''Taller de Partidas es una versión modificada de Save Garage, no la oficial.
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
-Cambios: herramientas/adaptar.py y python/taller.py en https://github.com/NeroRhoads/Taller-de-Partidas
+Cambios: herramientas/adaptar.py y python/taller.py, python/consola.py y ui/mi-ps5.js en https://github.com/NeroRhoads/Taller-de-Partidas
 Apoya al autor original: https://savegarage.dev/support
 ''', 'utf-8')
 print('listo:', sal)

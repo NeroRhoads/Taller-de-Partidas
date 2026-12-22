@@ -164,6 +164,8 @@ def _correr(raiz, datos, modelos, practica):
             json.dump({'practica': practica, 'modelos': hay}, f)
         cerrar_red(practica)
         import app
+        import consola
+        consola.instalar(app, practica)
         if practica:
             with open(os.path.join(raiz, 'practica', 'SARC0001'), 'rb') as f:
                 app.open_decrypted('SARC0001', f.read(), 'Partida de práctica')
