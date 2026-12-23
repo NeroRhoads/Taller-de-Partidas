@@ -40,6 +40,35 @@ NOLA = (
     '86afec11 8b373824 8e90803f 8fc8b43f 95b4268a 9d8ddcd1 ab8e0c0d ad480381 b0e82355 b9d0a892 c3377285 c3c3af5b '
     'c7c4eb4b ca1e3d2d ca9c200b ce4f518f d0c60d9e d17e4eb4 d23fb8bb d4abd12b d7099130 d7e4213a d8e3dab8 daaa1caa '
     'dc56d04a df709aa2 e4ff3154 e54f9bec e7694a4a e832a1b2 ecac0e87 edbb4cec f3d6736b f41cffd6 fa77580b fdce7ad1 ').split()
+# Afternoon Delight manda a Bargain World (el punto de su guion cae en esa tienda): lo mismo con las prendas de los dos inventarios.
+BARGAIN_L = (
+    '011d5983 0300020b 037c9843 0595ad5a 05aaf38d 0609c70b 068c4c99 07393e68 080c7449 08d808c1 0913b88f 0b59a7fd '
+    '0e328364 146da4e6 14b2719f 16a82461 16d36fa0 17f05d18 1826846d 1e35c368 1e8b042d 2662c789 2716b38d 27723dcb '
+    '27a1912c 2cb6e427 3245ed89 345a5fc5 3554ac92 366752bc 37d61c5a 38a78861 3acc2404 3bfc95ae 3d974526 3df62253 '
+    '41c88ac5 429c2ead 44584a99 453a0c46 45b8d964 49e1b68a 4bf1e1db 501a5369 5146030e 52166615 53aac432 54db90a5 '
+    '57bf7fa6 5a5f98f2 5f83656d 5fad1b6c 5ff8b2d8 633c252a 641eb8fb 65783ce6 6728353e 69bb712b 6aac16f5 6e374980 '
+    '7157c161 72314c98 75c48204 771890c7 779c9088 7b4b6daa 7dc4b661 7e861573 8018ed43 835e0c5e 84007036 84593146 '
+    '85271ebb 855230c4 88488729 8b3649f4 8d0c7b36 8d5b76c8 916e7de6 92e3ba34 93753f51 94bc036d 97919758 99aad10d '
+    '9a1f432c 9c36858f 9f4b1fb3 a19e6c8c a3ea7cab a8b2d707 ac4ae783 ad0814b3 af02f583 b04c2d10 b274ea8b bb637e12 '
+    'bc6f388f bd3cb9a0 bee5f599 c07ce3d8 c0def5cb c30fdf1b c87c3a47 c87f9baa ca1fc812 cddfc841 cec146d1 cedf9884 '
+    'd00e5af3 d2240e19 d8d0ab2a d940a341 d95e4621 dad619dd dd11a726 df4c7173 dfbba273 dfc6b69f e0a53c0f e0e0ab92 '
+    'e6ac4964 e7eb5b5c eb02335a ebbac146 ecab9b51 ecac6fce ed6b51e8 f1402ef3 f5b2fcb4 f800af82 f971b4dd faeb0090 '
+    'fd042ce6 fd25f510 ').split()
+BARGAIN_J = (
+    '020ebcbf 0211d64c 02b7f402 043f3284 0803acae 09f7a3cf 0e0d0449 0ed51219 0f0d6b03 1027b2ae 106c6539 1834442a '
+    '183ffc97 1ab4520f 1bbd475a 1e27f91d 229c39a7 252e869b 2daac14c 2dcac8a0 304a5503 316fdd79 3409baa0 37bb6f32 '
+    '386cad17 38b3064e 390039d4 41e3d654 476da3c3 488790c6 4a4c9454 4aaf4872 4b29df27 4f99069e 51a775db 56a86d2b '
+    '5724e6ea 5842303f 594d7b7a 5a5d67ce 5af1f65f 5dded85f 5df434aa 606e6e37 64c75659 665284bd 6684af71 684cddeb '
+    '69a0931f 69b9934d 6adcbad2 7137b2cf 723ff14a 7291d2f9 732894d3 74e7d780 76017954 761e546a 778d2732 7a77c77b '
+    '7ac80209 7ba8dfee 7c0437e2 7cb72c81 7d148782 7d8410e0 83a994a4 854a5ac4 8ae42321 8b4e776f 8eab7a22 8ecbb36f '
+    '8fc0ec78 9177303f 93ed5ec6 95b520e0 99170d20 99874f5f 9e508cf3 a2b0b315 a2e792b9 a413af92 a4e1df9b a7a8387d '
+    'a9eecb28 aa78e9e0 ac5855f5 ac9d3dc1 ace9ce5d adadd0d1 ae86c478 af376e4c b054f163 b190300a b2135678 b2d0382b '
+    'b4c876e1 bc71ad83 c04b24aa c1b815f1 c2587b78 c2c0155d c2e3561c c332a2bd c4e3a6c8 c9bf0b89 cfc2d5d6 d12f9c6c '
+    'd180f357 d43f4b5a d47238c1 d69960b0 d8dd95a6 da2b891c dae62ed7 db1930cd dd0039b9 e0abae69 e0b83b9a e202d665 '
+    'e2d6e4b6 e2e45b33 e3625100 e3f8c1fe e6187f46 e634dc46 e64eef79 e9fbd290 eb51a0a5 ed42ccd2 ef62cc78 f0301902 '
+    'f61308cd f64f7c7b f9f575bd ff5e50aa ').split()
+cambia('engine/storyblock.py', "    {'id': 'afternoondelight', 'title': 'Afternoon Delight', 'chapter': 2, 'done': (0xf7fabd00,)},   # mtl_cont\n",
+       f"    {{'id': 'afternoondelight', 'title': 'Afternoon Delight', 'chapter': 2, 'done': (0xf7fabd00,), 'items': {{'lucia': {BARGAIN_L!r}, 'jason': {BARGAIN_J!r}}}}},\n")
 cambia('engine/storyblock.py', "    {'id': 'watchit', 'title': 'Watch It', 'chapter': 4, 'done': (0xd39f75a7,)},                    # clb_promo, Nola\n",
        f"    {{'id': 'watchit', 'title': 'Watch It', 'chapter': 4, 'done': (0xd39f75a7,), 'items': {{'lucia': {NOLA!r}, 'jason': []}}}},\n")
 cambia('engine/storyblock.py', "'done': any(r in done for r in m['done'])}\n                        for m in SHOP_STEPS]", "'done': any(r in done for r in m['done']), 'items': m.get('items')}\n                        for m in SHOP_STEPS]")
