@@ -17,6 +17,8 @@
     {id: 'peinado', t: 'Wavy Center Part', es: 'Ondulado con la raya al medio o Raya en medio ondulado', c: 'Negro azabache (Jet Black)', d: BB, p: 'Unos $60', f: 'Es exclusivo de esta peluquería.'},
     {id: 'barba', t: 'Untrimmed Growth', es: 'Crecimiento sin recortar o Pelo crecido sin recortar', c: 'Negro azabache intenso (Intense Jet Black)', d: BB, p: 'Unos $27',
       f: 'La app todavía no puede escribir esta barba: es la que más ayuda.'},
+    {id: 'mocasines', foto: '7d927213', t: 'Horsebit Loafers', es: 'Mocasines con herraje', c: 'Marrón y piel de serpiente blanca (Brown & White Snakeskin)', d: FT, p: '$1,520; los de cuero negro (Black Leather), $755',
+      f: 'Para el look de Kiryu. Cualquier color sirve para confirmar: los de cuero negro son los más baratos.'},
   ].map(x => ({...x, q: 'Jason'}));
   const LUCIA = [
     {id: 'l-vestido', foto: '7157c161', t: 'Satin Slip Dress', es: 'Minivestido satinado', c: 'Rojo rubí (Ruby Red)', d: 'Bargain World, en Port Gellhorn.', p: '$30',
@@ -25,6 +27,8 @@
       f: 'Cualquier color del mismo zapato sirve para confirmar. El plateado (Silver) es el más barato que viene en la guía.'},
     {id: 'l-gargantilla', foto: '7c29d1b6', t: 'Fishbone Choker', es: 'Gargantilla raspa de pescado', c: 'Oro (Gold)', d: 'De’Luge Swimwear, en Ocean Beach.', p: '$7,500; la de plata, $4,300',
       f: 'Es la más cara: déjala al último. La de plata también sirve para confirmar.'},
+    {id: 'l-botines', foto: '960dec7c', t: 'Block Heel Ankle Boots', es: 'Botines con tacón bloque', c: 'Piel de serpiente beis (Beige Snakeskin)', d: 'This / That, en Waning Sands.', p: '$325; los de ante, $290',
+      f: 'Para el look de Majima. Cualquier color sirve para confirmar.'},
   ].map(x => ({...x, q: 'Lucia'}));
   const PASOS = [
     {id: 'puesto', t: 'Ponle todo a Jason'}, {id: 'atuendo', t: 'Guárdalo como atuendo en su clóset'}, {id: 'l-puesto', t: 'Ponle todo a Lucia y guárdalo como atuendo en su clóset'}, {id: 'guardado', t: 'Haz un guardado manual'},
@@ -61,7 +65,7 @@
   dlg.innerHTML = `<div class="mp-caja"><header><h2 id="pc-t">Buscar en el juego</h2><button type="button" class="mp-x" data-pc-cierra aria-label="Cerrar">✕</button></header>
     <p>Prendas de <strong>Jason</strong> y <strong>Lucia</strong> por confirmar. Marca lo que ya tengas y comenta si algo no sale como dice aquí. Se guarda en este teléfono y solo se manda a tu laptop cuando tocas el botón de abajo.</p>
     <p class="mp-aviso">Hazlo antes de usar los looks listos de la app, para que la partida traiga solo lo que escribe el juego.</p>
-    ${[['Jason', COSAS], ['Lucia', LUCIA]].map(([q, L]) => `<section><h3>Qué comprar para ${q}</h3><ul class="mp-lista">${L.map(x => `<li class="pc">${casilla(x)}${x.foto ? `<img class="pc-foto" data-pc-foto="${x.foto}" alt="" hidden>` : ''}
+    ${[['Jason', COSAS], ['Lucia', LUCIA]].map(([q, L]) => `<section><h3>Qué comprar para ${q}</h3><ul class="mp-lista">${L.map(x => `<li class="pc">${casilla(x)}${x.foto ? `<img class="pc-foto" data-pc-foto="${x.q.toLowerCase()}/${x.foto}" alt="" hidden>` : ''}
       <p><b>En español:</b> ${x.es}</p><p><b>Color:</b> ${x.c}</p><p><b>Dónde:</b> ${x.d}</p>${x.p ? `<p><b>Precio:</b> ${x.p}</p>` : ''}<p>${x.f}</p>${nota(x)}</li>`).join('')}</ul></section>`).join('')}
     <section><h3>Después</h3><ul class="mp-lista">${PASOS.map(x => `<li>${casilla(x)}</li>`).join('')}</ul>${nota(GENERAL)}</section>
     <p class="pc-falta" data-pc-aviso hidden></p><button type="button" class="mp-b mp-1" data-pc-manda>Mandar a mi laptop</button><p class="mp-aviso" role="status" data-pc-estado hidden></p>
@@ -77,7 +81,7 @@
       const base = (await (await fetch('/api/models3d')).json()).assets?.base;
       if (!base) return;
       fotos = true;
-      for (const i of dlg.querySelectorAll('[data-pc-foto]')) { i.onload = () => { i.hidden = false; }; i.src = new URL(`thumbs/lucia/${i.dataset.pcFoto}.webp`, base).href; }
+      for (const i of dlg.querySelectorAll('[data-pc-foto]')) { i.onload = () => { i.hidden = false; }; i.src = new URL(`thumbs/${i.dataset.pcFoto}.webp`, base).href; }
     } catch { /* sin fotos */ }
   }
   const di = (t, mal) => { const p = dlg.querySelector('[data-pc-estado]'); p.hidden = !t; p.textContent = t; p.classList.toggle('mp-mal', !!mal); };
