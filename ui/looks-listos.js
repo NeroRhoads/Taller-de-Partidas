@@ -11,8 +11,8 @@
     pelo: {style: '4fdcecf8', colour: '09002d44', beard: '61eede34', beardColour: '4c110104'},
   }, {
     id: 'noche-burdeos-jason', who: 'jason', nombre: 'Noche burdeos', de: 'Jason', pelos: 'El peinado sí cambia',
-    trae: 'Chaqueta bómber de ante burdeos, camisa satinada, pantalón de vestir y zapatos en negro, y reloj dorado, con el pelo corto hacia atrás en castaño oscuro. Combina con el de Lucia.',
-    prendas: [['758b2de7', '44e21c90'], ['34cc5ba9', 'cb0c56d7'], ['f1c72ab8', '44e21c90'], ['aa3d323f', '1e2f0834'], ['55c9d860', '44e21c90']],
+    trae: 'Saco estampado dorado y negro, camisa satinada burdeos, pantalón satinado y zapatos de charol negros, y reloj de oro, con el pelo corto hacia atrás en castaño oscuro. Combina con el de Lucia.',
+    prendas: [['b718d853', '44e21c90'], ['3b48e5a6', 'cb0c56d7'], ['0e4ce3c3', '44e21c90'], ['aa3d323f', '1e2f0834'], ['e7847a6b', '44e21c90']],
     pelo: {style: 'ae893a57', colour: 'ca00e972'},
   }, {
     id: 'noche-burdeos', who: 'lucia', nombre: 'Noche burdeos', de: 'Lucia', pelos: 'El peinado sí cambia',
