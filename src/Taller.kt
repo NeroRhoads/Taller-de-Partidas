@@ -14,8 +14,10 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -31,6 +33,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.accessibility.AccessibilityNodeInfo
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.URLUtil
@@ -41,6 +44,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -61,7 +65,13 @@ const val CARPETA = "TallerDePartidas"
 const val PRACTICA = "practica"
 const val ELEGIR_ARCHIVO = 7
 const val ELEGIR_MODELOS = 8
+// los mismos colores de ui/taller.css
 val FONDO = Color.rgb(16, 15, 39)
+val ROSA = Color.rgb(255, 77, 141)
+val AMARILLO = Color.rgb(255, 209, 102)
+val TURQUESA = Color.rgb(92, 225, 214)
+val TINTA = Color.rgb(27, 4, 16)
+val CLARO = Color.rgb(207, 202, 230)
 
 /** Los modelos 3D del usuario: un zip con manifest.json que se guarda en el espacio privado de la app. */
 object Modelos {
@@ -267,40 +277,61 @@ class MainActivity : Activity() {
         text = texto
         textSize = tam
         setTextColor(color)
-        setPadding(0, dp(4), 0, dp(4))
+        typeface = resources.getFont(R.font.onest)
+        setPadding(0, dp(2), 0, dp(2))
     }
 
-    private fun boton(titulo: String, relleno: Int, tinta: Int, alTocar: () -> Unit) = Button(this).apply {
-        text = titulo
-        isAllCaps = false
-        textSize = 17f
-        setTextColor(tinta)
-        background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(relleno) }
-        minHeight = dp(56)
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(18) }
+    /** Opción del menú con los colores de la página: rellena la principal, con borde las demás. */
+    private fun opcion(titulo: String, detalle: String, tono: Int, llena: Boolean, alTocar: () -> Unit) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(18), dp(14), dp(18), dp(14))
+        minimumHeight = dp(72)
+        val fondo = GradientDrawable().apply {
+            cornerRadius = dp(18).toFloat()
+            setColor(if (llena) tono else Color.rgb(21, 19, 47))
+            if (!llena) setStroke(dp(2), tono)
+        }
+        background = RippleDrawable(ColorStateList.valueOf(Color.argb(70, 255, 255, 255)), fondo, null)
+        addView(letrero(titulo, 19f, if (llena) TINTA else tono).apply { typeface = resources.getFont(R.font.onest_fuerte) })
+        addView(letrero(detalle, 14f, if (llena) TINTA else CLARO))
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            setMargins(dp(20), 0, dp(20), dp(12))
+        }
+        contentDescription = "$titulo. $detalle"
+        isFocusable = true
+        setAccessibilityDelegate(object : View.AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = Button::class.java.name
+            }
+        })
         setOnClickListener { alTocar() }
     }
 
     private fun mostrarInicio() {
-        val gris = Color.rgb(190, 186, 214)
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(32), dp(24), dp(24))
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, 0, 0, dp(20))
         }
-        col.addView(letrero("Taller de Partidas", 30f))
-        col.addView(letrero("Partidas del modo historia de GTA VI en PS5", 15f, gris))
-        col.addView(boton("Trabajar con mi PS5", Color.rgb(255, 77, 141), Color.WHITE) { arrancar(false) })
-        col.addView(letrero("Conecta, descarga, edita y regresa tu partida. También abre las que ya descargaste.", 14f, gris))
-        col.addView(boton("Practicar sin consola", Color.rgb(255, 209, 102), Color.rgb(27, 20, 0)) { arrancar(true) })
-        col.addView(letrero("Abre una copia de la última partida que abriste en la app. No usa la red ni cambia la original.", 14f, gris))
+        // acostado, la portada no ocupa todo el ancho: taparía las opciones
+        val m = resources.displayMetrics
+        col.addView(ImageView(this).apply {
+            setImageResource(R.drawable.portada)
+            adjustViewBounds = true
+            contentDescription = "Taller de Partidas. Partidas del modo historia de GTA VI en PS5"
+        }, LinearLayout.LayoutParams(minOf(m.widthPixels, m.heightPixels), ViewGroup.LayoutParams.WRAP_CONTENT))
+        col.addView(opcion("Trabajar con mi PS5", "Baja tu partida, edítala y súbela. También abre las que ya tienes en el teléfono.", ROSA, true) { arrancar(false) })
+        col.addView(opcion("Practicar sin consola", "Usa una copia de tu última partida. No usa la red ni cambia la original.", AMARILLO, false) { arrancar(true) })
         val hay = Modelos.hay(this)
-        col.addView(boton(if (hay) "Cambiar los modelos 3D" else "Importar los modelos 3D", Color.rgb(58, 52, 104), Color.WHITE) { pedirModelos() })
-        col.addView(letrero(if (hay) "Modelos 3D listos." else "Elige el archivo modelos3d.zip que copiaste al teléfono. Sin él, la app funciona sin vista 3D.", 14f, gris))
-        col.addView(letrero("Versión modificada de Save Garage, no la oficial.\nBased on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)", 12f, gris).apply {
-            setPadding(0, dp(36), 0, 0)
+        col.addView(opcion(if (hay) "Cambiar los modelos 3D" else "Importar los modelos 3D",
+            if (hay) "Modelos 3D listos. Elige otro zip para reemplazarlos." else "Elige el zip que copiaste al teléfono. Sin él, la app funciona sin vista 3D.",
+            TURQUESA, false) { pedirModelos() })
+        col.addView(letrero("Versión modificada de Save Garage, no la oficial.\nBased on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)", 12f, CLARO).apply {
+            setPadding(dp(24), dp(12), dp(24), dp(12))
             setOnClickListener { abrirAfuera(Uri.parse("https://github.com/NotHGM/save-garage")) }
-        })
-        poner(ScrollView(this).apply { addView(col) })
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        poner(ScrollView(this).apply { isFillViewport = true; addView(col) })
     }
 
     private fun arrancar(practica: Boolean) {
