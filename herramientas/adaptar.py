@@ -47,13 +47,14 @@ cambia('ui/wardrobe/viewer-hair.js', 'vec3(0.022) * s1 + col * vec3(0.5, 0.4, 0.
 cambia('ui/app.js', '  function viewConnect() {\n', '''  function viewConnect() {
     return `<section class="taller-inicio" data-no-i18n><h1>Abre una partida</h1>
         <p>Baja una de tu PS5, sigue con una que ya tengas en el teléfono o abre un archivo.</p>
-        <button type="button" class="mp-b mp-1" data-mp-abrir>Elegir partida</button></section>`;
+        <button type="button" class="mp-b mp-1" data-mp-abrir>Elegir partida</button>${window.TallerBuscar?.boton() || ''}</section>`;
 ''')
 cambia('ui/app.js', '${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)}',
        '<section class="taller-inicio" data-no-i18n><h2 class="h3">Cuando termines</h2><p>Guarda tus cambios y luego súbela a tu PS5 o guarda una copia.</p><button type="button" class="mp-b mp-1" data-mp-abrir>Subir, guardar copia o cerrar</button></section>')
 cambia('ui/app.js', 'const direct = !xboxUI() && st.localEdit && !st.encrypted', 'const direct = false && st.localEdit && !st.encrypted')
 cambia('ui/app.js', "'Export the file, or prepare to send it to the PS5.'", "'Para subirla o guardar una copia, toca la barra de arriba.'")
-cambia('ui/app.js', '${supportNudge()}<section class="hub"', '<section class="hub"')
+# TallerBuscar (ui/por-confirmar.js) es temporal: prendas y peinados por confirmar en el juego
+cambia('ui/app.js', '${supportNudge()}<section class="hub"', '${window.TallerBuscar?.boton() || \'\'}<section class="hub"')
 cambia('ui/app.js', '  const stepGuide = topic => guideUrl(topic) ?', '  const stepGuide = topic => false && guideUrl(topic) ?')
 cambia('ui/app.js', "{help: ['connect', 'not-listed']}]];", "{help: ['connect', 'not-listed']}]].filter(f => !f[2].view && !['send', 'connect'].includes(f[2].help?.[0]));")
 cambia('ui/app.js', '    const list = FIND.map(([t, w, k, go]) => ({t, w, k, go}));',
@@ -83,12 +84,12 @@ cambia('ui/index.html', '<title>Save Garage</title>', '<title>Taller de Partidas
 cambia('ui/index.html', '<img src="art/wordmark.svg" alt="Save Garage" width="182" height="30">',
        '<img src="taller-logo.svg" alt="Taller de Partidas" width="214" height="30">')
 cambia('ui/index.html', '  <script defer src="i18n.js"></script>',
-       '  <link rel="stylesheet" href="taller.css">\n  <script defer src="i18n.js"></script>\n  <script defer src="taller.js"></script>\n  <script defer src="looks-listos.js"></script>\n  <script defer src="mi-ps5.js"></script>')
+       '  <link rel="stylesheet" href="taller.css">\n  <script defer src="i18n.js"></script>\n  <script defer src="taller.js"></script>\n  <script defer src="looks-listos.js"></script>\n  <script defer src="por-confirmar.js"></script>\n  <script defer src="mi-ps5.js"></script>')
 cambia('ui/index.html', '  <footer class="foot">\n', '''  <footer class="foot">
     <p class="credit" data-no-i18n><strong>Taller de Partidas es una versión modificada de Save Garage, no la oficial.</strong> NotHGM no la hace, no la revisa ni le da soporte.<br>
     <a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</a></p>
 ''')
-for f in ('taller.css', 'taller.js', 'mi-ps5.js', 'looks-listos.js', 'taller-logo.svg'):
+for f in ('taller.css', 'taller.js', 'mi-ps5.js', 'looks-listos.js', 'por-confirmar.js', 'taller-logo.svg'):
     shutil.copy2(AQUI / 'ui' / f, sal / 'ui' / f)
 (sal / 'practica').mkdir()
 shutil.copy2(AQUI / 'practica/SARC0001', sal / 'practica/SARC0001')

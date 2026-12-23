@@ -53,3 +53,6 @@
 .tl { display: grid; gap: .6rem; margin-block: 1rem; padding: 1rem; border: 1px solid #5a5296; border-radius: 18px; background: #15132f; color: #f6f1ea; }
 .tl :is(h3, p) { margin: 0; } .tl p { color: #cfcae6; line-height: 1.45; } .tl .tl-si { color: #57e39a; font-weight: 700; }
 .tl-b { display: flex; flex-wrap: wrap; gap: .6rem; } .tl-b .mp-b { flex: 1 1 9rem; }
+/* TEMPORAL: lista por confirmar en el juego (por-confirmar.js) */
+.pc-abre { inline-size: 100%; margin-block: .8rem; border-color: #ffd166; background: #15132f; color: #ffd166; }
+.pc { display: grid; gap: .35rem; padding: .7rem .9rem; border: 1px solid #3a3468; border-radius: 12px; background: #1e1b42; } .pc b { color: #f6f1ea; }
