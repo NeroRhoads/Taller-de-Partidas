@@ -86,6 +86,37 @@ def cerrar_red(practica):
     socket.socket = Socket
 
 
+def sumar_autos(nueva, actual):
+    """Un zip que solo trae autos se suma a los modelos que ya hay, sin tocar la ropa ni los peinados. nueva: carpeta ya
+    extraída; actual: la que usa la app. Devuelve cuántos autos sumó, o 0 si el zip es completo y toca reemplazar todo."""
+    with open(os.path.join(nueva, 'manifest.json'), encoding='utf-8') as f:
+        n = json.load(f)
+    autos = n.get('vehicles') or {}
+    if n.get('garments') or not autos:
+        return 0
+    destino = os.path.join(actual, 'manifest.json')
+    if not os.path.isfile(destino):
+        raise ValueError('ese zip solo trae autos: importa primero el de la ropa y los peinados')
+    archivos = {b['file']: b['bytes'] for a in autos.values() for b in a['body']}
+    for x, pesa in archivos.items():
+        o = os.path.join(nueva, x)
+        if not re.fullmatch(r'vehicles/[A-Za-z0-9_-]+\.glb', x) or not os.path.isfile(o) or os.path.getsize(o) != pesa:
+            raise ValueError('el zip de autos está incompleto: ' + x)
+    with open(destino, encoding='utf-8') as f:
+        m = json.load(f)
+    m['vehicles'] = {**(m.get('vehicles') or {}), **autos}
+    os.makedirs(os.path.join(actual, 'vehicles'), exist_ok=True)
+    for x in archivos:
+        os.replace(os.path.join(nueva, x), os.path.join(actual, x))
+    # la lista va al final y de un solo paso: si algo falla antes, la de siempre sigue completa
+    with open(destino + '.nuevo', 'w', encoding='utf-8') as f:
+        json.dump(m, f, ensure_ascii=False, separators=(',', ':'))
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(destino + '.nuevo', destino)
+    return len(autos)
+
+
 def servir_modelos(carpeta):
     """Los modelos 3D del usuario, solo para este teléfono, como los serviría una carpeta de Save Garage."""
     raiz = os.path.realpath(carpeta)

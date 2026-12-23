@@ -80,8 +80,9 @@ object Modelos {
     fun carpeta(ctx: Context) = File(ctx.filesDir, "modelos")
     fun hay(ctx: Context) = File(carpeta(ctx), "manifest.json").isFile
 
-    /** Extrae el zip aparte y solo reemplaza los modelos anteriores si quedó completo. Devuelve cuántos archivos trae. */
-    fun importar(ctx: Context, uri: Uri, avance: (Long) -> Unit): Int {
+    /** Extrae el zip aparte y solo reemplaza los modelos anteriores si quedó completo. Uno que solo trae autos se suma a
+     *  los que ya hay. Devuelve qué hizo, para mostrarlo. */
+    fun importar(ctx: Context, uri: Uri, avance: (Long) -> Unit): String {
         val nueva = File(ctx.filesDir, "modelos.nueva")
         nueva.deleteRecursively()
         nueva.mkdirs()
@@ -114,6 +115,9 @@ object Modelos {
             val raiz = if (File(nueva, "manifest.json").isFile) nueva
             else nueva.listFiles()?.singleOrNull { it.isDirectory && File(it, "manifest.json").isFile }
                 ?: throw IllegalStateException("ese zip no trae manifest.json")
+            if (!Python.isStarted()) Python.start(AndroidPlatform(ctx))
+            val autos = Python.getInstance().getModule("taller").callAttr("sumar_autos", raiz.absolutePath, carpeta(ctx).absolutePath).toInt()
+            if (autos > 0) return "se agregaron $autos autos a tus modelos"
             val vieja = File(ctx.filesDir, "modelos.vieja")
             vieja.deleteRecursively()
             val actual = carpeta(ctx)
@@ -123,7 +127,7 @@ object Modelos {
                 throw IllegalStateException("no se pudo guardar la carpeta nueva")
             }
             vieja.deleteRecursively()
-            return archivos
+            return "$archivos archivos importados"
         } finally {
             nueva.deleteRecursively()
         }
@@ -324,8 +328,8 @@ class MainActivity : Activity() {
         col.addView(opcion("Trabajar con mi PS5", "Baja tu partida, edítala y súbela. También abre las que ya tienes en el teléfono.", ROSA, true) { arrancar(false) })
         col.addView(opcion("Practicar sin consola", "Usa una copia de tu última partida. No usa la red ni cambia la original.", AMARILLO, false) { arrancar(true) })
         val hay = Modelos.hay(this)
-        col.addView(opcion(if (hay) "Cambiar los modelos 3D" else "Importar los modelos 3D",
-            if (hay) "Modelos 3D listos. Elige otro zip para reemplazarlos." else "Elige el zip que copiaste al teléfono. Sin él, la app funciona sin vista 3D.",
+        col.addView(opcion(if (hay) "Cambiar o agregar modelos 3D" else "Importar los modelos 3D",
+            if (hay) "Modelos 3D listos. Un zip completo los reemplaza; uno de autos se suma." else "Elige el zip que copiaste al teléfono. Sin él, la app funciona sin vista 3D.",
             TURQUESA, false) { pedirModelos() })
         col.addView(letrero("Versión modificada de Save Garage, no la oficial.\nBased on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)", 12f, CLARO).apply {
             setPadding(dp(24), dp(12), dp(24), dp(12))
@@ -366,7 +370,7 @@ class MainActivity : Activity() {
         Thread {
             val texto = try {
                 val n = Modelos.importar(applicationContext, uri) { b -> ui.post { estado.text = "Importando los modelos 3D…\n${b / 1_000_000} MB" } }
-                "Listo: $n archivos importados"
+                "Listo: $n"
             } catch (e: Throwable) {
                 "No se pudieron importar: ${e.message}"
             }

@@ -94,7 +94,7 @@ reemplaza el anterior en Releases.
 | `python/laptop.py` | Manda las copias a la computadora |
 | `laptop/recibir.py` | Las recibe en la computadora |
 | `ui/mi-ps5.js` | La pantalla **Mi PS5** |
-| `pruebas/` | Pruebas con una PS5 simulada: `prueba_consola.py`, `prueba_laptop.py` y `prueba_practica.py` |
+| `pruebas/` | Pruebas con una PS5 simulada: `prueba_consola.py`, `prueba_laptop.py` y `prueba_practica.py`. Además `prueba_modelos.py`: un zip solo de autos se suma sin tocar la ropa |
 
 ## Licencia
 
