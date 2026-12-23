@@ -10,10 +10,15 @@
     prendas: [['9519b992', '44e21c90'], ['34cc5ba9', 'cb0c56d7'], ['efcfaed9', '44e21c90'], ['f2180bbe', '1e2f0834']],
     pelo: {style: '4fdcecf8', colour: '09002d44', beard: '61eede34', beardColour: '4c110104'},
   }, {
+    id: 'noche-burdeos-jason', who: 'jason', nombre: 'Noche burdeos', de: 'Jason', pelos: 'El peinado sí cambia',
+    trae: 'Chaqueta bómber de ante burdeos, camisa satinada, pantalón de vestir y zapatos en negro, y reloj dorado, con el pelo corto hacia atrás en castaño oscuro. Combina con el de Lucia.',
+    prendas: [['758b2de7', '44e21c90'], ['34cc5ba9', 'cb0c56d7'], ['f1c72ab8', '44e21c90'], ['aa3d323f', '1e2f0834'], ['55c9d860', '44e21c90']],
+    pelo: {style: 'ae893a57', colour: 'ca00e972'},
+  }, {
     id: 'noche-burdeos', who: 'lucia', nombre: 'Noche burdeos', de: 'Lucia', pelos: 'El peinado sí cambia',
-    trae: 'Minivestido burdeos de cuello halter, tacones negros de cuero, aros grandes y esclavas doradas, con melena larga ondulada en castaño oscuro.',
+    trae: 'Minivestido burdeos de cuello halter, tacones negros de cuero, aros grandes y esclavas doradas, con un recogido pulido en castaño oscuro.',
     prendas: [['e9fc5726', '44e21c90'], ['fa01d66f', '44e21c90'], ['4f4a1246', '44e21c90'], ['6e374980', '44e21c90']],
-    pelo: {style: '1b4dbfc8', colour: 'afa8b4c2'},
+    pelo: {style: 'bf6ff707', colour: 'afa8b4c2'},
   }, {
     id: 'traje-negro-lucia', who: 'lucia', nombre: 'Traje negro', de: 'Lucia', pelos: 'El peinado sí cambia',
     trae: 'Blazer negro, blusa satinada, pantalón de cuero acampanado y tacones, todo en negro, con melena lisa en negro azabache.',
