@@ -9,6 +9,16 @@
     trae: 'Saco, camisa de satén, pantalón y zapatos negros, con melena de raya en medio y barba corta, en negro azabache.',
     prendas: [['9519b992', '44e21c90'], ['34cc5ba9', 'cb0c56d7'], ['efcfaed9', '44e21c90'], ['f2180bbe', '1e2f0834']],
     pelo: {style: '4fdcecf8', colour: '09002d44', beard: '61eede34', beardColour: '4c110104'},
+  }, {
+    id: 'noche-burdeos', who: 'lucia', nombre: 'Noche burdeos', de: 'Lucia', pelos: 'El peinado sí cambia',
+    trae: 'Minivestido burdeos de cuello halter, tacones negros de cuero, aros grandes y esclavas doradas, con melena larga ondulada en castaño oscuro.',
+    prendas: [['e9fc5726', '44e21c90'], ['fa01d66f', '44e21c90'], ['4f4a1246', '44e21c90'], ['6e374980', '44e21c90']],
+    pelo: {style: '1b4dbfc8', colour: 'afa8b4c2'},
+  }, {
+    id: 'traje-negro-lucia', who: 'lucia', nombre: 'Traje negro', de: 'Lucia', pelos: 'El peinado sí cambia',
+    trae: 'Blazer negro, blusa satinada, pantalón de cuero acampanado y tacones, todo en negro, con melena lisa en negro azabache.',
+    prendas: [['d2f83dff', '44e21c90'], ['249d1f28', '44e21c90'], ['31605944', '44e21c90'], ['fa01d66f', '44e21c90']],
+    pelo: {style: 'e5b081a3', colour: '09002d44'},
   }];
   const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   let P = null, ocupado = false;
@@ -42,7 +52,7 @@
       return `<section class="tl" data-no-i18n aria-labelledby="tl-${l.id}"><h3 id="tl-${l.id}">Look listo para ${l.de}: ${l.nombre}</h3><p>${l.trae}</p>
         ${slot ? `<p class="tl-si" role="status">✓ Agregado a tus cambios. Falta guardarlos en la partida.</p>
           <div class="tl-b"><button type="button" class="mp-b mp-1" data-tl="abre" data-tl-id="${l.id}">Modificar en 3D</button><button type="button" class="mp-b" data-tl="quita" data-tl-id="${l.id}">Quitar</button></div>`
-        : `<p>Usa un espacio vacío, así que no reemplaza ningún atuendo. El peinado y la barba sí cambian en todos los atuendos de ${l.de}.</p>
+        : `<p>Usa un espacio vacío, así que no reemplaza ningún atuendo. ${l.pelos || 'El peinado y la barba sí cambian'} en todos los atuendos de ${l.de}.</p>
           <div class="tl-b"><button type="button" class="mp-b mp-1" data-tl="pon" data-tl-id="${l.id}">Usar este look</button></div>`}</section>`; }).join('');
   }
   document.addEventListener('click', async e => {

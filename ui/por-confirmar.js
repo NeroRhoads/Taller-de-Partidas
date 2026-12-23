@@ -17,11 +17,19 @@
     {id: 'peinado', t: 'Wavy Center Part', es: 'Ondulado con la raya al medio o Raya en medio ondulado', c: 'Negro azabache (Jet Black)', d: BB, p: 'Unos $60', f: 'Es exclusivo de esta peluquería.'},
     {id: 'barba', t: 'Untrimmed Growth', es: 'Crecimiento sin recortar o Pelo crecido sin recortar', c: 'Negro azabache intenso (Intense Jet Black)', d: BB, p: 'Unos $27',
       f: 'La app todavía no puede escribir esta barba: es la que más ayuda.'},
-  ];
+  ].map(x => ({...x, q: 'Jason'}));
+  const LUCIA = [
+    {id: 'l-vestido', foto: '7157c161', t: 'Satin Slip Dress', es: 'Minivestido satinado', c: 'Rojo rubí (Ruby Red)', d: 'Bargain World, en Port Gellhorn.', p: '$30',
+      f: 'Es el vestido rojo que la app todavía no puede guardar.'},
+    {id: 'l-tacones', foto: '2beab321', t: 'Twisted Strap Stilettos', es: 'Zapatos de tacón fino con correa retorcida', c: 'Dorado pálido (Pale Gold)', d: 'Nola, en Peacock Bay.', p: 'La guía no da el del dorado; los otros van de $899 a $2,149',
+      f: 'Cualquier color del mismo zapato sirve para confirmar. El plateado (Silver) es el más barato que viene en la guía.'},
+    {id: 'l-gargantilla', foto: '7c29d1b6', t: 'Fishbone Choker', es: 'Gargantilla raspa de pescado', c: 'Oro (Gold)', d: 'De’Luge Swimwear, en Ocean Beach.', p: '$7,500; la de plata, $4,300',
+      f: 'Es la más cara: déjala al último. La de plata también sirve para confirmar.'},
+  ].map(x => ({...x, q: 'Lucia'}));
   const PASOS = [
-    {id: 'puesto', t: 'Ponle todo a Jason'}, {id: 'atuendo', t: 'Guárdalo como atuendo en su clóset'}, {id: 'guardado', t: 'Haz un guardado manual'},
+    {id: 'puesto', t: 'Ponle todo a Jason'}, {id: 'atuendo', t: 'Guárdalo como atuendo en su clóset'}, {id: 'l-puesto', t: 'Ponle todo a Lucia y guárdalo como atuendo en su clóset'}, {id: 'guardado', t: 'Haz un guardado manual'},
     {id: 'bajada', t: 'Cierra GTA VI, baja esa partida con la app y ábrela'}, {id: 'laptop', t: 'Manda la copia a la laptop y avisa a Claude'}];
-  const KEY = 'taller-por-confirmar', TODO = [...COSAS, ...PASOS];
+  const KEY = 'taller-por-confirmar', TODO = [...COSAS, ...LUCIA, ...PASOS];
   let hecho;
   try { hecho = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { hecho = new Set(); }
   const NOTAS = 'taller-por-confirmar-notas', GENERAL = {id: 'general', t: 'Otro comentario'};
@@ -31,7 +39,7 @@
   const casilla = x => `<label class="mp-check"><input type="checkbox" data-pc="${x.id}" ${hecho.has(x.id) ? 'checked' : ''}><strong>${x.t}</strong></label>`;
   const nota = x => `<label class="pc-nota">${x === GENERAL ? 'Cualquier otra cosa que quieras decirle a Claude' : 'Tu comentario'}<textarea data-pc-nota="${x.id}" rows="2" maxlength="3000" ${x === GENERAL ? '' : `aria-label="Tu comentario sobre ${x.t}"`}></textarea></label>`;
   const texto = () => [...TODO, GENERAL].filter(x => hecho.has(x.id) || notas[x.id]?.trim())
-    .map(x => `[${x === GENERAL ? '-' : hecho.has(x.id) ? 'x' : ' '}] ${x.t}\n${(notas[x.id] || '').trim()}`.trim()).join('\n\n');
+    .map(x => `[${x === GENERAL ? '-' : hecho.has(x.id) ? 'x' : ' '}] ${x.q ? `${x.q}: ` : ''}${x.t}\n${(notas[x.id] || '').trim()}`.trim()).join('\n\n');
   // pendiente: hay algo escrito o marcado que la laptop aún no tiene. Solo avisa; mandar siempre lo decide el usuario
   const ENVIADO = 'taller-por-confirmar-enviado';
   let enviado = '', laptop = false, buscando = false;
@@ -51,16 +59,27 @@
   const dlg = document.createElement('dialog');
   dlg.className = 'mp'; dlg.dataset.noI18n = ''; dlg.setAttribute('aria-labelledby', 'pc-t');
   dlg.innerHTML = `<div class="mp-caja"><header><h2 id="pc-t">Buscar en el juego</h2><button type="button" class="mp-x" data-pc-cierra aria-label="Cerrar">✕</button></header>
-    <p>Todo es para <strong>Jason</strong>. Marca lo que ya tengas y comenta si algo no sale como dice aquí. Se guarda en este teléfono y solo se manda a tu laptop cuando tocas el botón de abajo.</p>
-    <p class="mp-aviso">Hazlo antes de usar el look listo de la app, para que la partida traiga solo lo que escribe el juego.</p>
-    <section><h3>Qué comprar</h3><ul class="mp-lista">${COSAS.map(x => `<li class="pc">${casilla(x)}
-      <p><b>En español:</b> ${x.es}</p><p><b>Color:</b> ${x.c}</p><p><b>Dónde:</b> ${x.d}</p>${x.p ? `<p><b>Precio:</b> ${x.p}</p>` : ''}<p>${x.f}</p>${nota(x)}</li>`).join('')}</ul></section>
+    <p>Prendas de <strong>Jason</strong> y <strong>Lucia</strong> por confirmar. Marca lo que ya tengas y comenta si algo no sale como dice aquí. Se guarda en este teléfono y solo se manda a tu laptop cuando tocas el botón de abajo.</p>
+    <p class="mp-aviso">Hazlo antes de usar los looks listos de la app, para que la partida traiga solo lo que escribe el juego.</p>
+    ${[['Jason', COSAS], ['Lucia', LUCIA]].map(([q, L]) => `<section><h3>Qué comprar para ${q}</h3><ul class="mp-lista">${L.map(x => `<li class="pc">${casilla(x)}${x.foto ? `<img class="pc-foto" data-pc-foto="${x.foto}" alt="" hidden>` : ''}
+      <p><b>En español:</b> ${x.es}</p><p><b>Color:</b> ${x.c}</p><p><b>Dónde:</b> ${x.d}</p>${x.p ? `<p><b>Precio:</b> ${x.p}</p>` : ''}<p>${x.f}</p>${nota(x)}</li>`).join('')}</ul></section>`).join('')}
     <section><h3>Después</h3><ul class="mp-lista">${PASOS.map(x => `<li>${casilla(x)}</li>`).join('')}</ul>${nota(GENERAL)}</section>
     <p class="pc-falta" data-pc-aviso hidden></p><button type="button" class="mp-b mp-1" data-pc-manda>Mandar a mi laptop</button><p class="mp-aviso" role="status" data-pc-estado hidden></p>
     <p class="mp-pie">Los lugares y precios vienen de guías de internet y no todas coinciden. Si algo no está ahí, anota dónde lo encontraste.</p>
     <button type="button" class="mp-b" data-pc-cierra>Cerrar</button></div>`;
   document.body.append(dlg);
   for (const a of dlg.querySelectorAll('[data-pc-nota]')) a.value = notas[a.dataset.pcNota] || '';
+  // las fotos salen de los modelos 3D que el usuario importó en este teléfono; sin ellos, la lista va sin fotos
+  let fotos = false;
+  async function pideFotos() {
+    if (fotos) return;
+    try {
+      const base = (await (await fetch('/api/models3d')).json()).assets?.base;
+      if (!base) return;
+      fotos = true;
+      for (const i of dlg.querySelectorAll('[data-pc-foto]')) { i.onload = () => { i.hidden = false; }; i.src = new URL(`thumbs/lucia/${i.dataset.pcFoto}.webp`, base).href; }
+    } catch { /* sin fotos */ }
+  }
   const di = (t, mal) => { const p = dlg.querySelector('[data-pc-estado]'); p.hidden = !t; p.textContent = t; p.classList.toggle('mp-mal', !!mal); };
   async function manda() {
     if (mandando) return;
@@ -77,7 +96,7 @@
   }
   const boton = () => `<button type="button" class="mp-b pc-abre" data-pc-abre data-no-i18n>Buscar en el juego · <span data-pc-n>${cuenta()} de ${TODO.length}</span><small class="pc-falta" data-pc-aviso ${aviso() ? '' : 'hidden'}>${aviso()}</small></button>`;
   document.addEventListener('click', e => {
-    if (e.target.closest?.('[data-pc-abre]')) { dlg.showModal(); dlg.scrollTop = 0; di(''); refresca(); busca(); }
+    if (e.target.closest?.('[data-pc-abre]')) { dlg.showModal(); dlg.scrollTop = 0; di(''); refresca(); busca(); pideFotos(); }
     else if (e.target.closest?.('[data-pc-manda]')) manda();
     else if (e.target === dlg || e.target.closest?.('[data-pc-cierra]')) dlg.close();
   });

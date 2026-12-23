@@ -77,6 +77,89 @@ cambia('ui/app.js', '  function wdSubTabs(s, gunsHere, sub) {\n', """  window.Ta
   function wdSubTabs(s, gunsHere, sub) {
 """)
 cambia('ui/app.js', '    return head + wdExpPanel() + `<h3 class="wd3-step-h wd3-what-h">', '    return head + (window.TallerLooks?.tarjetas(s.file) || \'\') + wdExpPanel() + `<h3 class="wd3-step-h wd3-what-h">')
+# el pelo del editor 3D (ui/pelo-barberia.js): se ve como una prenda más, pero se guarda por Barbería, que es donde el juego lo tiene
+B = 'ui/wardrobe/builder.js'
+cambia(B, "  const part = (id, w) => item(id, w)?.part || m3d(id, w)?.slot || '';", """  const part = (id, w) => item(id, w)?.part || m3d(id, w)?.slot || '';
+  const esPelo = (id, w) => { try { return !!host.pelo?.(w, id); } catch { return false; } };
+  const cabello = who => { const w = who_(who), p = now(w).pieces, ids = p.map(x => x.id).filter(id => esPelo(id, w)); return {ids, solo: !!ids.length && ids.length === p.length}; };""")
+cambia(B, "    const C = char(w), it = item(id, w), kit = it?.fits === 'kit' || it?.fits === 'npc';\n", "    if (esPelo(id, w)) return {s: 'safe', code: ''};\n    const C = char(w), it = item(id, w), kit = it?.fits === 'kit' || it?.fits === 'npc';\n")
+cambia(B, "if (engine() && !o.slot && o.pieces.length) blocking", "if (engine() && !o.slot && o.pieces.length && !cabello(w).solo) blocking")
+cambia(B, "    if (!o.pieces.length) { publish(w, null); return null; }\n    const slot", "    if (!o.pieces.length || cabello(w).solo) { publish(w, null); return null; }\n    const slot")
+cambia(B, "const kits = o.pieces.map(p => [p.id, stateOf(p, w)])", "const kits = o.pieces.filter(p => !esPelo(p.id, w)).map(p => [p.id, stateOf(p, w)])")
+cambia(B, "    if (!o.slot) return done({ok: false, code: 'no_slot'});", """    const pelos = cabello(w);
+    if (pelos.solo) { try { host.ponPelo(w, pelos.ids); } catch { return done({ok: false, code: 'stage_failed'}); } return done({ok: true, code: ''}); }
+    if (!o.slot) return done({ok: false, code: 'no_slot'});""")
+cambia(B, "try { host.stageSlot(w, o.slot, target(w), opts); }", "try { host.stageSlot(w, o.slot, target(w), opts); host.ponPelo?.(w, pelos.ids); }")
+cambia(B, "return {mount, apply,", "return {cabello, mount, apply,")
+I = 'ui/wardrobe/index.js'
+cambia(I, "    const pick = o.slot && slots.some(", "    const cab = ctx.builder.cabello(who);\n    const pick = o.slot && slots.some(")
+cambia(I, "      ${slots.length ? `<label class=\"wdx-field\"><span>Outfit slot", """      ${cab.ids.length ? `<p class="wdx-fine" data-no-i18n>${icon('check')}<span>El pelo se guarda en Barbería y se verá en todos los atuendos de ${WHO_NAME[who]}.</span></p>` : ''}
+      ${cab.solo ? '' : slots.length ? `<label class="wdx-field"><span>Outfit slot""")
+cambia(I, "const ok = slots.length && !counts.refused;", "const ok = cab.solo || slots.length && !counts.refused;")
+cambia(I, "  if (!me || !slot) return;\n  const go", "  const solo = ctx.builder.cabello(who).solo;\n  if (!me || !slot && !solo) return;\n  const go")
+cambia(I, "  if (ctx.store.outfit(who).slot !== slot) ctx.builder.apply({type: 'slot', slot, who});\n  const number", "  if (!solo && ctx.store.outfit(who).slot !== slot) ctx.builder.apply({type: 'slot', slot, who});\n  const number")
+cambia(I, "    const text = ctx.t('It’s in outfit {0} now. Press Save edits to this save to write it.', number);", "    const text = solo ? 'El pelo quedó elegido en Barbería. Falta guardar los cambios en la partida.' : ctx.t('It’s in outfit {0} now. Press Save edits to this save to write it.', number);")
+cambia('ui/wardrobe/data.js', "    it = {id, who, name: x.n,", """    const [, es, col] = /^(.*?)(?: \\(([^()]*)\\))?$/.exec(local.names?.[id] || '') || [];      // el nombre y el color en español, si los hay
+    it = {id, who, name: es || x.n || (n => n && (host.T?.(n) || n))(x.c === 'hair' && host.pelo?.(who, id)?.nombre) || x.n,""")
+cambia('ui/wardrobe/data.js', "      colour: {name: x.cn || '',", "      colour: {name: col || x.cn || '',")
+cambia('ui/wardrobe/data.js', "      for (const w of Object.keys(L)) L[w]?.prep.clear();                   // the search reads the new names", "      for (const w of Object.keys(L)) { L[w]?.prep.clear(); L[w]?.built.clear(); }")
+cambia('ui/app.js', "      stageSlot: (who, slot, target, opts) => {", """      pelo: (who, id) => window.TallerPelo.busca(S.items[file()]?.barber, who, id),
+      ponPelo: (who, ids) => { const f = file(); if (!f) return;
+        window.TallerPelo.pon(draftOf(f), S.items[f]?.barber, who, ids, NW3.cabello || [], (k, id) => bbSetPick(f, who, k, id)); NW3.cabello = [...ids]; wdRender(false); },
+      tonoPelo: who => { const f = file(); return f ? window.TallerPelo.tono(draftOf(f), S.items[f]?.barber, who) : null; },
+      stageSlot: (who, slot, target, opts) => {""")
+cambia('ui/app.js', "      takeEdit: () => { const e = NW3.edit, f = file(); NW3.edit = null;", "      takeEdit: () => { const e = NW3.edit, f = file(); NW3.edit = null; NW3.cabello = [];")
+cambia('ui/app.js', "        return t?.kits?.length ? {who: e.who, slot: e.slot,", "        if (t?.kits?.length) NW3.cabello = window.TallerPelo.elegidas(draftOf(f), e.who);\n        return t?.kits?.length ? {who: e.who, slot: e.slot,")
+cambia('ui/app.js', "kits: t.kits.map(k => [k[0], k[1]])} : null; },", "kits: [...t.kits.map(k => [k[0], k[1]]), ...NW3.cabello.map(id => [id, '44e21c90'])]} : null; },")
+# el color de pelo y de barba elegido en Barbería, también en el 3D (aproximado, con las muestras de Save Garage)
+H = 'ui/wardrobe/viewer-hair.js'
+cambia(H, "sgMinPx: {value: 1}};", "sgMinPx: {value: 1}, ...Object.fromEntries(['sgPelo0', 'sgPelo1', 'sgBarba0', 'sgBarba1'].map(k => [k, {value: new THREE.Vector4(0, 0, 0, 0)}]))};")
+cambia(H, "sgHasOcc: {value: 0}, sgLodWidth", "sgHasOcc: {value: 0}, sgParte: {value: 0}, sgMedia: {value: 0.05}, sgLodWidth")
+cambia(H, "uniform float sgStochastic; uniform float sgSeed;\n", "uniform float sgStochastic; uniform float sgSeed;\nuniform vec4 sgPelo0; uniform vec4 sgPelo1; uniform vec4 sgBarba0; uniform vec4 sgBarba1; uniform float sgParte; uniform float sgMedia;\n")
+cambia(H, "  vec3 outC = (sgAmbient", """  vec4 t0 = sgParte > 1.5 ? sgBarba0 : sgPelo0, t1 = sgParte > 1.5 ? sgBarba1 : sgPelo1;
+  if (sgParte > 0.5 && t0.a > 0.5) col = mix(t0.rgb, t1.rgb, smoothstep(0.25, 0.85, vT)) * clamp(dot(vCol, vec3(0.2126, 0.7152, 0.0722)) / max(1e-4, sgMedia), 0.45, 1.9);
+  vec3 outC = (sgAmbient""")
+cambia(H, "  mesh.material.uniforms.sgHasOcc.value = O ? 1 : 0;", """  mesh.material.uniforms.sgHasOcc.value = O ? 1 : 0;
+  mesh.material.uniforms.sgParte.value = slot === 'hair' ? 1 : slot === 'beard' ? 2 : 0;
+  if (col) { let l = 0, n = 0; for (let i = 0; i < col.count; i += 13, n++) l += 0.2126 * col.getX(i) + 0.7152 * col.getY(i) + 0.0722 * col.getZ(i); mesh.material.uniforms.sgMedia.value = Math.max(1e-4, l / Math.max(1, n)); }""")
+V = 'ui/wardrobe/viewer.js'
+cambia(V, "  function afterChange() {\n", """  function ponTono() {
+    if (!hairShared || !M?.THREE) return;
+    let t = null;
+    try { t = host.tonoPelo?.(who) || null; } catch { t = null; }
+    for (const [k, par] of [['sgPelo', t?.pelo], ['sgBarba', t?.barba]]) for (const i of [0, 1]) {
+      const c = par && new M.THREE.Color(par[i]);
+      if (c) hairShared[k + i].value.set(c.r, c.g, c.b, 1); else hairShared[k + i].value.set(0, 0, 0, 0);
+    }
+  }
+  function afterChange() {
+    ponTono();
+""")
+cambia(V, "  function onHostUpdate() {\n", "  function onHostUpdate() {\n    ponTono(); view?.render?.();\n")
+cambia(V, "      emit('viewer:ready', {who});", "      ponTono();\n      emit('viewer:ready', {who});")
+# con tacones, el pie se dobla para seguir la plantilla del zapato (el zapato trae sus huesos MH_*_HiToe ya en alto) y los dedos quedan planos
+cambia(V, "      v.setStance(key ? M.St.STANCES[who][key] : null, false);", "      v.setStance(conTacon(v, key ? M.St.STANCES[who][key] : null), false);")
+cambia(V, "  function pose(force = false) {\n", """  function conTacon(v, st) {
+    const {THREE} = M, R = v.base.rest, nuevo = {}, tacon = {};
+    const q = r => (r ? new THREE.Quaternion().fromArray(r).normalize() : new THREE.Quaternion());
+    for (const s of v.slots.values()) if (!s.hidden) for (const b of s.root.userData.sgGrafted || []) {
+      const l = (/^MH_([LR])_HiToe$/.exec(b.name) || [])[1], pie = `SKEL_${l}_Foot`, dedo = `SKEL_${l}_Toe0`, d = R.get(dedo), p = d && b.userData.sgRest?.[0]?.clone().lerp(d[0], 0.25);     // un cuarto menos: el grueso de la suela
+      if (!l || !p || !d || !R.get(pie) || b.parent?.name !== pie || p.angleTo(d[0]) < 0.1) continue;
+      const H = new THREE.Quaternion().setFromUnitVectors(d[0].clone().normalize(), p.clone().normalize()), I = H.clone().invert();
+      tacon[pie] = I;
+      nuevo[pie] = {...st?.bones?.[pie], r: q(st?.bones?.[pie]?.r).multiply(H).toArray()};
+      nuevo[dedo] = {r: d[1].clone().invert().multiply(I).multiply(d[1]).multiply(q(st?.bones?.[dedo]?.r)).toArray(), t: p.clone().applyQuaternion(I).sub(d[0]).toArray()};
+    }
+    return Object.keys(nuevo).length ? {...st, bones: {...st?.bones, ...nuevo}, tacon} : st;
+  }
+  function pose(force = false) {
+""")
+cambia('ui/viewer3d.js', "      if (y && Array.isArray(y.r) && y.r.length === 4) b.quaternion.multiply(q.fromArray(y.r).normalize());\n", """      if (y && Array.isArray(y.r) && y.r.length === 4) b.quaternion.multiply(q.fromArray(y.r).normalize());
+      const h = this.base.stance?.tacon?.[b.parent?.name];
+      if (h) { b.position.applyQuaternion(h); b.quaternion.premultiply(h); }
+""")
+# una pieza que se quita mientras se calcula qué tapa a qué ya no saca el aviso de error del editor
+cambia(V, "      const g = it.m.geometry, key = `", "      if ([it.m, ...outers].some(m => !m.geometry?.getAttribute('position'))) { put(it.m, null); continue; }\n      const g = it.m.geometry, key = `")
 # los nombres de las prendas en español también en la ventana Escribir
 cambia('ui/wardrobe/index.js', "name: ctx.data?.item?.(id, who)?.name || ''}", "name: ctx.nombres?.[id] || ctx.data?.item?.(id, who)?.name || ''}")
 cambia('ui/wardrobe/index.js', '    const d = ctx.builder.diff(who), check = me.ui.check[who]', '''    const d = ctx.builder.diff(who);
@@ -87,12 +170,12 @@ cambia('ui/index.html', '<title>Save Garage</title>', '<title>Taller de Partidas
 cambia('ui/index.html', '<img src="art/wordmark.svg" alt="Save Garage" width="182" height="30">',
        '<img src="taller-logo.svg" alt="Taller de Partidas" width="214" height="30">')
 cambia('ui/index.html', '  <script defer src="i18n.js"></script>',
-       '  <link rel="stylesheet" href="taller.css">\n  <script defer src="i18n.js"></script>\n  <script defer src="taller.js"></script>\n  <script defer src="looks-listos.js"></script>\n  <script defer src="guia.js"></script>\n  <script defer src="por-confirmar.js"></script>\n  <script defer src="mi-ps5.js"></script>')
+       '  <link rel="stylesheet" href="taller.css">\n  <script defer src="i18n.js"></script>\n  <script defer src="taller.js"></script>\n  <script defer src="looks-listos.js"></script>\n  <script defer src="pelo-barberia.js"></script>\n  <script defer src="guia.js"></script>\n  <script defer src="por-confirmar.js"></script>\n  <script defer src="mi-ps5.js"></script>')
 cambia('ui/index.html', '  <footer class="foot">\n', '''  <footer class="foot">
     <p class="credit" data-no-i18n><strong>Taller de Partidas es una versión modificada de Save Garage, no la oficial.</strong> NotHGM no la hace, no la revisa ni le da soporte.<br>
     <a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</a></p>
 ''')
-for f in ('taller.css', 'taller.js', 'mi-ps5.js', 'looks-listos.js', 'por-confirmar.js', 'taller-logo.svg'):
+for f in ('taller.css', 'taller.js', 'mi-ps5.js', 'looks-listos.js', 'pelo-barberia.js', 'por-confirmar.js', 'taller-logo.svg'):
     shutil.copy2(AQUI / 'ui' / f, sal / 'ui' / f)
 # la guía: la misma página de guia/index.html, sin nada de internet, metida en ui/guia.js
 g = (AQUI / 'guia/index.html').read_text('utf-8')
