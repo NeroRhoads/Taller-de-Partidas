@@ -57,6 +57,17 @@ cambia('ui/app.js', '    for (const [g, name, , , answers] of HELP)\n', "    for
 # el crédito que pide el NOTICE, también dentro de Créditos; sin la invitación al Discord de Save Garage, que no es de esta versión
 cambia('ui/app.js', """<p class="note">Come say hello in the Save Garage community: <a href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">${esc('Join our Discord')}</a></p>""",
        """<p data-no-i18n>Taller de Partidas es una versión modificada, no la oficial. NotHGM no la hace, no la revisa ni le da soporte.<br><a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener noreferrer">Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</a></p>""")
+# looks listos (ui/looks-listos.js): atuendo, peinado y barba con un toque, por el mismo camino que el editor y la barbería
+cambia('ui/app.js', '  function wdSubTabs(s, gunsHere, sub) {\n', """  window.TallerLooks?.conecta({
+    archivo: () => slotOf(S.slot)?.file || '', borrador: f => draftOf(f),
+    lee: async f => { await oeLoad(f); return OE.data[f] || {}; }, datos: f => OE.data[f],
+    libre: (f, who, sl) => oeFree(f, who, oeChar(f, who), sl), pon: (f, who, slot, x) => oeSet(f, who, slot, x),
+    pelo: (f, who, k, id) => bbSetPick(f, who, k, id), cuentaPelo: x => bbCount(x),
+    dibuja: () => wdRender(true), abre: (f, who, slot) => oeOpen(f, who, slot),
+    ve: who => { S.wd.who = who; }, avisa: (m, k) => toast(m, k)});
+  function wdSubTabs(s, gunsHere, sub) {
+""")
+cambia('ui/app.js', '    return head + wdExpPanel() + `<h3 class="wd3-step-h wd3-what-h">', '    return head + (window.TallerLooks?.tarjetas(s.file) || \'\') + wdExpPanel() + `<h3 class="wd3-step-h wd3-what-h">')
 # los nombres de las prendas en español también en la ventana Escribir
 cambia('ui/wardrobe/index.js', "name: ctx.data?.item?.(id, who)?.name || ''}", "name: ctx.nombres?.[id] || ctx.data?.item?.(id, who)?.name || ''}")
 cambia('ui/wardrobe/index.js', '    const d = ctx.builder.diff(who), check = me.ui.check[who]', '''    const d = ctx.builder.diff(who);
@@ -67,12 +78,12 @@ cambia('ui/index.html', '<title>Save Garage</title>', '<title>Taller de Partidas
 cambia('ui/index.html', '<img src="art/wordmark.svg" alt="Save Garage" width="182" height="30">',
        '<img src="taller-logo.svg" alt="Taller de Partidas" width="214" height="30">')
 cambia('ui/index.html', '  <script defer src="i18n.js"></script>',
-       '  <link rel="stylesheet" href="taller.css">\n  <script defer src="i18n.js"></script>\n  <script defer src="taller.js"></script>\n  <script defer src="mi-ps5.js"></script>')
+       '  <link rel="stylesheet" href="taller.css">\n  <script defer src="i18n.js"></script>\n  <script defer src="taller.js"></script>\n  <script defer src="looks-listos.js"></script>\n  <script defer src="mi-ps5.js"></script>')
 cambia('ui/index.html', '  <footer class="foot">\n', '''  <footer class="foot">
     <p class="credit" data-no-i18n><strong>Taller de Partidas es una versión modificada de Save Garage, no la oficial.</strong> NotHGM no la hace, no la revisa ni le da soporte.<br>
     <a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</a></p>
 ''')
-for f in ('taller.css', 'taller.js', 'mi-ps5.js', 'taller-logo.svg'):
+for f in ('taller.css', 'taller.js', 'mi-ps5.js', 'looks-listos.js', 'taller-logo.svg'):
     shutil.copy2(AQUI / 'ui' / f, sal / 'ui' / f)
 (sal / 'practica').mkdir()
 shutil.copy2(AQUI / 'practica/SARC0001', sal / 'practica/SARC0001')

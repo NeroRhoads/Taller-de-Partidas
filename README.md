@@ -68,6 +68,8 @@ entrega archivos. Las copias viajan sin cifrar por tu red, así que úsalo solo 
 - **Copias a la computadora**, opcionales, por la red local.
 - Aparte de la red local, solo se conecta al archivo público de claves (raw.githubusercontent.com). No usa GarlicSaves,
   savegarage.dev ni el aviso de versiones nuevas.
+- **Look listo para Jason:** en *Vestuario y equipo*, un botón pone un traje negro en un espacio vacío, con peinado y barba.
+  Se puede modificar antes de guardar. Aún sin probar en consola.
 - **Practicar sin consola:** abre una copia de la última partida que abriste en la app, con sus propios datos y sin red. La
   original no se toca y la copia no se puede subir a la consola. Si no hay ninguna, usa una inventada (`practica/SARC0001`).
 - **Editor 3D con modelos del usuario:** la app los importa de un zip con `manifest.json`.

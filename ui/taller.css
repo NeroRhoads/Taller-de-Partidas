@@ -49,3 +49,7 @@
 .mp-elige { display: grid; place-items: center; box-sizing: border-box; cursor: pointer; } .mp-archivo { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
 .mp-elige:focus-within { outline: 3px solid #ffd166; outline-offset: 2px; }
 .mp-lap { grid-template-columns: 1fr; }
+/* looks listos */
+.tl { display: grid; gap: .6rem; margin-block: 1rem; padding: 1rem; border: 1px solid #5a5296; border-radius: 18px; background: #15132f; color: #f6f1ea; }
+.tl :is(h3, p) { margin: 0; } .tl p { color: #cfcae6; line-height: 1.45; } .tl .tl-si { color: #57e39a; font-weight: 700; }
+.tl-b { display: flex; flex-wrap: wrap; gap: .6rem; } .tl-b .mp-b { flex: 1 1 9rem; }
