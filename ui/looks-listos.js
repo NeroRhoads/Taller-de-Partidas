@@ -15,9 +15,19 @@
     prendas: [['b718d853', '44e21c90'], ['3b48e5a6', 'cb0c56d7'], ['0e4ce3c3', '44e21c90'], ['aa3d323f', '1e2f0834'], ['e7847a6b', '44e21c90']],
     pelo: {style: 'ae893a57', colour: 'ca00e972'},
   }, {
+    id: 'kiryu', who: 'jason', nombre: 'Kiryu', de: 'Jason', pelos: 'El peinado sí cambia',
+    trae: 'Traje claro de saco y pantalón, camisa satinada burdeos y zapatos sin cordones de piel de serpiente blanca, con el pelo en puntas hacia atrás en negro azabache. Combina con el de Kaoru.',
+    prendas: [['dd87277f', '44e21c90'], ['3b48e5a6', 'cb0c56d7'], ['7e50cbdd', '44e21c90'], ['a4cc9ce1', '1e2f0834']],
+    pelo: {style: '3cf07332', colour: '09002d44'},
+  }, {
     id: 'noche-burdeos', who: 'lucia', nombre: 'Noche burdeos', de: 'Lucia', pelos: 'El peinado sí cambia',
     trae: 'Minivestido burdeos de cuello halter, tacones negros de cuero, aros grandes y esclavas doradas, con un recogido pulido en castaño oscuro.',
     prendas: [['e9fc5726', '44e21c90'], ['fa01d66f', '44e21c90'], ['4f4a1246', '44e21c90'], ['6e374980', '44e21c90']],
+    pelo: {style: 'bf6ff707', colour: 'afa8b4c2'},
+  }, {
+    id: 'kaoru', who: 'lucia', nombre: 'Kaoru', de: 'Lucia', pelos: 'El peinado sí cambia',
+    trae: 'Blazer negro, blusa blanca satinada, pantalón de cuero acampanado y tacones negros, con un recogido pulido en castaño oscuro. Combina con el de Kiryu.',
+    prendas: [['d2f83dff', '44e21c90'], ['f92f9309', '44e21c90'], ['31605944', '44e21c90'], ['fa01d66f', '44e21c90']],
     pelo: {style: 'bf6ff707', colour: 'afa8b4c2'},
   }, {
     id: 'traje-negro-lucia', who: 'lucia', nombre: 'Traje negro', de: 'Lucia', pelos: 'El peinado sí cambia',

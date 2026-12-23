@@ -72,6 +72,15 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(T.enviar()['pendientes'], 0)
         self.assertEqual(self.archivos(), {'notas/notas.txt': 'pantalón: ¿sí? ✓'.encode(), 'abierta/SARC0000': b'a'})     # lo fallido no se manda solo
 
+    def test_rechazo_grande_llega_con_su_motivo(self):
+        self.conecta(); viejo = L.MOMENTOS
+        L.MOMENTOS = {k: v for k, v in viejo.items() if k != 'notas'}
+        try:
+            for _ in range(40):
+                with self.assertRaises(T.FallaLaptop) as c: T.notas({'texto': 'x' * 40000})
+                self.assertEqual(c.exception.codigo, 'notas_receptor')
+        finally: L.MOMENTOS = viejo
+
     def test_laptop_apagada_espera_y_luego_llega(self):
         self.conecta()
         self.apaga()

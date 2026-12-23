@@ -88,6 +88,17 @@ def servidor(raiz, codigo, puerto=8765, donde='0.0.0.0', avisa=print):
                 return self.di(404)
             self.di(200, firma(codigo, 'hola', reto))
 
+        def rechaza(self, e, largo):
+            """Contesta y descarta lo que venía: si se corta con datos sin leer, Windows tira la conexión y el teléfono no ve la respuesta."""
+            self.di(e); falta = int(largo)
+            try:
+                while falta > 0:
+                    d = self.rfile.read(min(falta, 65536))
+                    if not d: break
+                    falta -= len(d)
+            except OSError:
+                pass
+
         def do_POST(self):
             c = self.headers
             fecha, momento, nombre, h = (c.get('X-Taller-' + k, '') for k in ('Fecha', 'Momento', 'Nombre', 'Huella'))
@@ -96,9 +107,9 @@ def servidor(raiz, codigo, puerto=8765, donde='0.0.0.0', avisa=print):
                 return self.di(400)
             if not hmac.compare_digest(firma(codigo, 'copia', fecha, momento, nombre, h, largo).encode(), c.get('X-Taller-Firma', '').encode('utf-8', 'replace')):
                 avisa('Rechacé un envío con otro código, desde ' + self.client_address[0])
-                return self.di(403)
+                return self.rechaza(403, largo)
             if not FECHA.fullmatch(fecha) or momento not in MOMENTOS or not NOMBRE.fullmatch(nombre):
-                return self.di(400)
+                return self.rechaza(400, largo)
             datos = self.rfile.read(int(largo))
             if len(datos) != int(largo) or hashlib.sha256(datos).hexdigest() != h:
                 return self.di(422)
