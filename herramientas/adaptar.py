@@ -162,6 +162,10 @@ cambia('ui/viewer3d.js', "      if (y && Array.isArray(y.r) && y.r.length === 4)
 # una pieza que se quita mientras se calcula qué tapa a qué ya no saca el aviso de error del editor
 cambia(V, "      const g = it.m.geometry, key = `", "      if ([it.m, ...outers].some(m => !m.geometry?.getAttribute('position'))) { put(it.m, null); continue; }\n      const g = it.m.geometry, key = `")
 # los nombres de las prendas en español también en la ventana Escribir
+# "Modificar en 3D": el atuendo elegido entra antes de vestir al personaje; si no, primero salía (y se descargaba) el de la vez anterior
+cambia('ui/wardrobe/index.js', 'async function openEdit(ctx) {', 'async function openEdit(ctx, antes) {')
+cambia('ui/wardrobe/index.js', 'if (ctx.store.get().who !== e.who) await setWho(ctx, e.who);', 'if (antes) ctx.store.set({who: e.who}); else if (ctx.store.get().who !== e.who) await setWho(ctx, e.who);')
+cambia('ui/wardrobe/index.js', '  await setWho(ctx, ctx.store.get().who || who0);', '  await openEdit(ctx, true);\n  await setWho(ctx, ctx.store.get().who || who0);')
 cambia('ui/wardrobe/index.js', "name: ctx.data?.item?.(id, who)?.name || ''}", "name: ctx.nombres?.[id] || ctx.data?.item?.(id, who)?.name || ''}")
 cambia('ui/wardrobe/index.js', '    const d = ctx.builder.diff(who), check = me.ui.check[who]', '''    const d = ctx.builder.diff(who);
     try { ctx.nombres = await ctx.data.names([...d.added, ...d.removed, ...d.changed.map(c => c.id), ...o.pieces.map(p => p.id)], who); } catch { ctx.nombres = null; }
