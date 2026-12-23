@@ -73,6 +73,7 @@ cambia('ui/app.js', '  function wdSubTabs(s, gunsHere, sub) {\n', """  window.Ta
     libre: (f, who, sl) => oeFree(f, who, oeChar(f, who), sl), pon: (f, who, slot, x) => oeSet(f, who, slot, x),
     pelo: (f, who, k, id) => bbSetPick(f, who, k, id), cuentaPelo: x => bbCount(x),
     dibuja: () => wdRender(true), abre: (f, who, slot) => oeOpen(f, who, slot),
+    guardado: () => { const s = slotOf(S.slot); return !!s && !dirty(s); },
     ve: who => { S.wd.who = who; }, avisa: (m, k) => toast(m, k)});
   function wdSubTabs(s, gunsHere, sub) {
 """)

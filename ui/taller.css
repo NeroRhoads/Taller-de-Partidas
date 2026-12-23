@@ -65,3 +65,5 @@
 .guia-abre { inline-size: 100%; margin-block: .8rem 0; border-color: #5ce1d6; background: #15132f; color: #5ce1d6; } .mp-caja > .guia-abre { margin: 0; }
 .en-practica .solo-normal, body:not(.en-practica) .solo-practica { display: none; }
 .pc-foto{width:120px;height:120px;border-radius:12px;background:#5d5d72;margin:.5rem 0}.pc-foto[hidden]{display:none}
+/* editor 3D: la subcategoría elegida salía con letra oscura sobre fondo oscuro */
+.wdx .wdx-br-subs .wdx-br-chip.wdx-is-on, .wdx .wdx-br-subs .wdx-br-chip.wdx-is-on:hover:not(:disabled) { background: var(--sg-text-1); }

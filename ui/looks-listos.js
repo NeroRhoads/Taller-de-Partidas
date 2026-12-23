@@ -63,9 +63,10 @@
   }
   function tarjetas(f) {
     if (!P || !f) return '';
+    const ya = P.guardado();
     return LOOKS.map(l => { const slot = puesto(f, l);
       return `<section class="tl" data-no-i18n aria-labelledby="tl-${l.id}"><h3 id="tl-${l.id}">Look listo para ${l.de}: ${l.nombre}</h3><p>${l.trae}</p>
-        ${slot ? `<p class="tl-si" role="status">✓ Agregado a tus cambios. Falta guardarlos en la partida.</p>
+        ${slot ? `<p class="tl-si" role="status">✓ ${ya ? 'Guardado en esta partida.' : 'Agregado a tus cambios. Falta guardarlos en la partida.'}</p>
           <div class="tl-b"><button type="button" class="mp-b mp-1" data-tl="abre" data-tl-id="${l.id}">Modificar en 3D</button><button type="button" class="mp-b" data-tl="quita" data-tl-id="${l.id}">Quitar</button></div>`
         : `<p>Usa un espacio vacío, así que no reemplaza ningún atuendo. ${l.pelos || 'El peinado y la barba sí cambian'} en todos los atuendos de ${l.de}.</p>
           <div class="tl-b"><button type="button" class="mp-b mp-1" data-tl="pon" data-tl-id="${l.id}">Usar este look</button></div>`}</section>`; }).join('');
