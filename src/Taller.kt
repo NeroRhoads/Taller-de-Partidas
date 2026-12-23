@@ -507,6 +507,12 @@ class MainActivity : Activity() {
             }
         }
 
+        /** Volver al menú principal desde la página; pregunta antes, igual que el botón Atrás. */
+        @JavascriptInterface
+        fun menu() {
+            ui.post { volverAlInicio() }
+        }
+
         @JavascriptInterface
         fun saveFailed(name: String) {
             avisar("No se pudo guardar $name")

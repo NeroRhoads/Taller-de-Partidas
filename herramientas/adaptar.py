@@ -49,7 +49,8 @@ cambia('ui/wardrobe/viewer-hair.js', 'vec3(0.022) * s1 + col * vec3(0.5, 0.4, 0.
 # TallerBuscar (ui/por-confirmar.js) es temporal y solo sale sin partida abierta: aquí y en la ventana Mi PS5
 cambia('ui/app.js', '  function viewConnect() {\n', '''  function viewConnect() {
     return `<section class="taller-inicio" data-no-i18n><h1>Abre una partida</h1>
-        <p>Baja una de tu PS5, sigue con una que ya tengas en el teléfono o abre un archivo.</p>
+        <p class="solo-normal">Baja una de tu PS5, sigue con una que ya tengas en el teléfono o abre un archivo.</p>
+        <p class="solo-practica">Abre otra copia de tu partida, sigue una práctica que editaste o abre un archivo. Tu partida original no cambia.</p>
         <button type="button" class="mp-b mp-1" data-mp-abrir>Elegir partida</button>${window.TallerGuia?.boton() || ''}${window.TallerBuscar?.boton() || ''}</section>`;
 ''')
 cambia('ui/app.js', '${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)}',

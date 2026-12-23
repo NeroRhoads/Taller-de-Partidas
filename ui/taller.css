@@ -63,3 +63,4 @@
 .guia { inline-size: 100vw; max-inline-size: 100vw; block-size: 100dvh; max-block-size: 100dvh; margin: 0; padding: 0; border: 0; background: #21103a; overflow-x: clip; overflow-y: auto; }
 .guia > .mp-x { position: sticky; inset-block-start: 10px; z-index: 2; display: block; inline-size: 46px; block-size: 46px; margin: 10px 10px -56px auto; border: 0; border-radius: 50%; background: #21103a; color: #fff4ec; font-size: 1.1rem; }
 .guia-abre { inline-size: 100%; margin-block: .8rem 0; border-color: #5ce1d6; background: #15132f; color: #5ce1d6; } .mp-caja > .guia-abre { margin: 0; }
+.en-practica .solo-normal, body:not(.en-practica) .solo-practica { display: none; }

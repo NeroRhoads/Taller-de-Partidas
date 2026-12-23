@@ -128,18 +128,44 @@ def servir_modelos(carpeta):
     threading.Thread(target=srv.serve_forever, name='modelos', daemon=True).start()
 
 
-def partida_propia(datos):
-    """Para practicar: la partida del usuario tocada más recientemente en el modo normal, solo para copiarla. O None.
+def partidas_propias(datos):
+    """Para practicar: las partidas del usuario en el modo normal, la tocada más recientemente primero, solo para copiarlas.
     datos es la carpeta de práctica (…-practica); la del modo normal está al lado y aquí nunca se escribe en ella."""
+    datos = str(datos)
     if not datos.endswith('-practica'):
-        return None
+        return []
     raiz = Path(datos[:-len('-practica')]) / 'decrypted-edits'
     sesiones = {}
     for patron in ('*/dec/*/*', '*/edited/*'):           # si se editó, vale la editada
         for f in raiz.glob(patron):
             if re.fullmatch(r'SARC[0-9]{4}|memory\.dat', f.name) and f.is_file():
                 sesiones[f.relative_to(raiz).parts[0]] = f
-    return max(sesiones.values(), key=lambda f: f.stat().st_mtime, default=None)
+    return sorted(sesiones.values(), key=lambda f: f.stat().st_mtime, reverse=True)
+
+
+def partida_propia(datos):
+    return next(iter(partidas_propias(datos)), None)
+
+
+def sesion_de(partida):
+    """La carpeta de la sesión a la que pertenece ese archivo."""
+    return next(p for p in partida.parents if p.parent.name == 'decrypted-edits')
+
+
+def abrir_copia(app, propia):
+    """Abre en la práctica una copia de esa partida, sin la imagen cifrada: no se puede volver a cifrar ni subir a la consola."""
+    sesion = sesion_de(propia)
+    try:
+        titulo = app.enc_title(sesion / app.ENC_DIR) or ''
+    except Exception:
+        titulo = ''
+    f = sesion / app.SAVED_AT
+    app.open_decrypted(propia.name, propia.read_bytes(), titulo or 'Copia de tu partida',
+                       saved_at=f.read_text('ascii').strip() if f.is_file() else None)
+
+
+def abrir_inventada(app, raiz):
+    app.open_decrypted('SARC0001', (Path(raiz) / 'practica' / 'SARC0001').read_bytes(), 'Partida de práctica')
 
 
 def abrir_practica(app, raiz, propia):
@@ -149,19 +175,11 @@ def abrir_practica(app, raiz, propia):
             shutil.rmtree(d, ignore_errors=True)         # copias de prácticas pasadas que no se editaron
     if propia:
         try:
-            sesion = next(p for p in propia.parents if p.parent.name == 'decrypted-edits')
-            try:
-                titulo = app.enc_title(sesion / app.ENC_DIR) or ''
-            except Exception:
-                titulo = ''
-            f = sesion / app.SAVED_AT
-            # sin la imagen cifrada: lo que se practica no se puede volver a cifrar ni subir a la consola
-            app.open_decrypted(propia.name, propia.read_bytes(), titulo or 'Copia de tu partida',
-                               saved_at=f.read_text('ascii').strip() if f.is_file() else None)
+            abrir_copia(app, propia)
             return True
         except Exception:
             traceback.print_exc()
-    app.open_decrypted('SARC0001', (Path(raiz) / 'practica' / 'SARC0001').read_bytes(), 'Partida de práctica')
+    abrir_inventada(app, raiz)
     return False
 
 
@@ -212,7 +230,7 @@ def _correr(raiz, datos, modelos, practica):
         cerrar_red(practica)
         import app
         import consola
-        consola.instalar(app, practica)
+        consola.instalar(app, practica, raiz)
         propia = abrir_practica(app, raiz, partida_propia(datos)) if practica else False
         with open(os.path.join(raiz, 'ui', 'taller-modo.json'), 'w', encoding='utf-8') as f:
             json.dump({'practica': practica, 'propia': propia, 'modelos': hay}, f)

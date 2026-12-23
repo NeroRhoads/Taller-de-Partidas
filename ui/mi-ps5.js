@@ -82,6 +82,21 @@
       bien() ? boton('Continuar', () => { cambiar = false; pinta(); }, 'mp-1') : E.lista && boton('Volver', () => { cambiar = false; pinta(); }));
   }
 
+  /** En la práctica, sin nada abierto: otra copia de cualquiera de sus partidas. La original no se toca. */
+  function practicar() {
+    const abrir = id => hacer('Abriendo una copia…', async () => { await pide('/api/taller/practicar', {id}); location.reload(); await espera(8000); });
+    const [una, ...otras] = E.copias;
+    if (!una) return h('section', {}, h('h3', {}, 'Partida de práctica'),
+      h('p', {}, 'Todavía no has abierto ninguna partida tuya en el modo normal, así que se usa una inventada.'),
+      boton('Abrir la partida de práctica', () => abrir(''), 'mp-1'));
+    return h('section', {}, h('h3', {}, 'Practicar con una copia'),
+      h('p', {}, 'Tu última partida: ' + nombre(una.nombre) + ', del ' + fecha(una.fecha) + '. La copia empieza sin los cambios de la práctica anterior.'),
+      boton('Abrir otra vez la copia de mi partida', () => abrir(una.id), 'mp-1'),
+      otras.length ? h('details', {}, h('summary', {}, 'Copiar otra de mis partidas (' + otras.length + ')'),
+        h('ul', {clase: 'mp-lista'}, otras.map(p => h('li', {}, h('button', {type: 'button', disabled: !!ocupado, onclick: () => abrir(p.id)},
+          h('strong', {}, nombre(p.nombre)), h('span', {}, 'Del ' + fecha(p.fecha))))))) : null);
+  }
+
   function elegir() {
     const abrir = p => hacer('Bajando y descifrando ' + nombre(p.nombre) + '…', async () => {
       await pide('/api/taller/abrir', {ruta: p.ruta});
@@ -122,7 +137,7 @@
       });
     }});
     return h('section', {}, h('h3', {}, 'En este teléfono'),
-      E.guardadas.length ? h('details', {open: E.practica}, h('summary', {}, 'Seguir con una que ya editaste (' + E.guardadas.length + ')'),
+      E.guardadas.length ? h('details', {}, h('summary', {}, (E.practica ? 'Seguir una práctica que editaste (' : 'Seguir con una que ya editaste (') + E.guardadas.length + ')'),
         h('ul', {clase: 'mp-lista'}, E.guardadas.map(g => h('li', {}, h('button', {type: 'button', disabled: !!ocupado,
           onclick: () => hacer('Abriendo…', () => entra('/api/local-reopen', {id: g.id}))},
           h('strong', {}, nombre(g.name)), h('span', {}, 'Editada el ' + fecha(g.modified))))))) : null,
@@ -224,13 +239,14 @@
 
   function pinta() {
     if (!E) return;
-    const cuerpo = E.practica ? (E.hayAbierta ? regresar() : null) : !E.lista || cambiar ? preparar() : E.hayAbierta ? regresar() : elegir();
+    const cuerpo = E.practica ? (E.hayAbierta ? regresar() : practicar()) : !E.lista || cambiar ? preparar() : E.hayAbierta ? regresar() : elegir();
     const otra = !E.lista && !E.practica && E.hayAbierta ? h('div', {}, copias(), boton('Cerrar esta partida', cerrar)) : null;
     caja.replaceChildren(
       h('header', {}, h('h2', {id: 'mp-t'}, E.practica ? 'Práctica' : 'Mi PS5'), h('button', {clase: 'mp-x', type: 'button', disabled: !!ocupado, 'aria-label': 'Cerrar', onclick: () => dlg.close()}, '✕')),
       h('div', {role: 'status', 'aria-live': 'polite'}, ocupado && h('p', {clase: 'mp-va'}, ocupado),
         aviso && h('p', {clase: aviso.mal ? 'mp-aviso mp-mal' : 'mp-aviso'}, aviso.texto, aviso.detalle && h('small', {}, aviso.detalle))),
-      ...[!E.hayAbierta && window.TallerGuia?.nodo(), !E.hayAbierta && window.TallerBuscar?.nodo(), cuerpo, otra, !E.hayAbierta && delTelefono(), respaldos(), enviarLaptop(), E.hayAbierta && window.TallerGuia?.nodo()].filter(Boolean),
+      ...[!E.hayAbierta && window.TallerGuia?.nodo(), !E.hayAbierta && window.TallerBuscar?.nodo(), cuerpo, otra, !E.hayAbierta && delTelefono(), respaldos(), enviarLaptop(), E.hayAbierta && window.TallerGuia?.nodo(),
+        window.SaveGarageAndroid?.menu && boton('Volver al menú principal', () => { if (!sinGuardar() || confirm('Tienes cambios sin guardar. ¿Salir de todos modos?')) window.SaveGarageAndroid.menu(); })].filter(Boolean),
       ...(E.lista && !cambiar && !E.practica ? [h('p', {clase: 'mp-pie'}, 'PS5 en ' + E.host + ' ', h('button', {type: 'button', clase: 'mp-liga', disabled: !!ocupado, onclick: () => { cambiar = true; revision = null; pinta(); }}, 'Cambiar o revisar'))] : []));
   }
   async function mostrar() {
@@ -242,7 +258,7 @@
   async function inicio() {
     document.body.append(dlg);
     try { E = await pide('/api/taller/estado'); } catch { return; }
-    if (E.practica) abre.textContent = 'Abrir otra, guardar copia o cerrar';
+    if (E.practica) { abre.textContent = 'Abrir otra, guardar copia o cerrar'; document.body.classList.add('en-practica'); }
     document.body.prepend(abre);
     if (!E.hayAbierta) mostrar();
   }

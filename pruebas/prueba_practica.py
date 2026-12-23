@@ -64,6 +64,25 @@ class Pruebas(unittest.TestCase):
         self.assertEqual([p.name for p in (self.pr / 'decrypted-edits').iterdir()], ['dos'])
         self.assertTrue((self.r / 'datos/decrypted-edits/a').is_dir())
 
+    def test_reabrir_la_que_se_elija(self):
+        import threading
+        import consola as C
+        self.pon('a/dec/x/SARC0000', b'vieja', 100)
+        self.pon('b/dec/x/SARC0002', b'nueva', 200)
+        self.app.LOCK, self.app.STATE = threading.RLock(), {}
+        antes, C.app = C.app, self.app
+        self.addCleanup(setattr, C, 'app', antes)
+        self.assertEqual([c['id'] for c in C.copias_para_practicar()], ['b', 'a'])
+        C.practicar({'id': 'a'})
+        self.assertEqual(self.abiertas[-1][:2], ('SARC0000', b'vieja'))
+        for malo in ('../a', 'z', ''):
+            with self.assertRaises(C.Falla):
+                C.practicar({'id': malo})
+        self.app.STATE['localEdit'] = True
+        with self.assertRaises(C.Falla) as c:
+            C.practicar({'id': 'b'})
+        self.assertEqual((c.exception.codigo, len(self.abiertas)), ('abierta', 1))
+
     def test_en_modo_normal_no_busca(self):
         self.assertIsNone(T.partida_propia(str(self.r / 'datos')))
 

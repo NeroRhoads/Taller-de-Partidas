@@ -41,6 +41,7 @@ MENSAJES = {
     'sin_confirmar': 'La subida se cortó y no pude confirmar cómo quedó. No abras el juego: revisa la conexión y restaura el respaldo de abajo.',
     'sin_respaldo': 'Ese respaldo ya no está completo.',
     'practica': 'En el modo de práctica no se usa la consola.',
+    'copia': 'No se pudo abrir esa copia. Tu partida no cambió.',
     'abierta': 'Hay otra partida abierta. Ciérrala primero.',
 }
 
@@ -298,7 +299,7 @@ def estado(_=None):
             'archivo': interior, 'guardadas': [{k: e[k] for k in ('id', 'name', 'modified', 'encrypted')}
                                                for e in app.local_edit_files() if e['platform'] in (None, 'ps5')][:20],
             'cifrada': bool(((cifrada or {}).get('export') or {}).get('upToDate')), 'respaldos': lista_respaldos()[:20],
-            'laptop': laptop.estado()}
+            'laptop': laptop.estado(), 'copias': copias_para_practicar() if PRACTICA else []}
 
 
 def preparar(b):
@@ -398,15 +399,39 @@ def restaurar(b):
     return {'ok': True, 'nombre': ruta.rsplit('/', 1)[1], 'estado': estado()}
 
 
-PRACTICA = False
+def practicar(b):
+    """En la práctica, después de cerrar: abre otra copia de una partida del modo normal, o la inventada si no hay ninguna."""
+    import taller
+    with app.LOCK:
+        if app.STATE.get('localEdit'):
+            raise Falla('abierta')
+    propias = {taller.sesion_de(f).name: f for f in taller.partidas_propias(app.DATA)}
+    if not propias and not b.get('id'):
+        taller.abrir_inventada(app, MOTOR)
+    elif b.get('id') in propias:
+        try:
+            taller.abrir_copia(app, propias[b['id']])
+        except Exception as e:
+            raise Falla('copia', type(e).__name__)
+    else:
+        raise Falla('copia')
+    return {'ok': True}
+
+
+def copias_para_practicar():
+    import taller
+    return [{'id': taller.sesion_de(f).name, 'nombre': f.name, 'fecha': int(f.stat().st_mtime)} for f in taller.partidas_propias(app.DATA)][:20]
+
+
+PRACTICA, MOTOR = False, ''
 ACCIONES = {'preparar': preparar, 'partidas': partidas, 'abrir': abrir, 'subir': subir, 'restaurar': restaurar, 'copia-abierta': copia_abierta,
             'laptop-conectar': laptop.conectar, 'laptop-enviar': laptop.enviar, 'laptop-olvidar': laptop.olvidar, 'notas': laptop.notas, 'notas-laptop': laptop.notas_laptop}
 
 
-def instalar(motor, practica):
+def instalar(motor, practica, raiz=''):
     """Agrega /api/taller/… al servidor del motor, con sus mismas reglas de quién puede pedir."""
-    global app, PRACTICA
-    app, PRACTICA = motor, practica
+    global app, PRACTICA, MOTOR
+    app, PRACTICA, MOTOR = motor, practica, raiz
     laptop.DATOS = Path(motor.DATA)
     if not practica:
         laptop.iniciar(motor.DATA)
@@ -418,11 +443,13 @@ def instalar(motor, practica):
         try:
             if metodo == 'GET':
                 return h._send(200, estado()) if accion == 'estado' else h._send(404, {'error': 'not_found'})
-            fn = ACCIONES.get(accion)
+            fn = practicar if PRACTICA and accion == 'practicar' else ACCIONES.get(accion)
             n = int(h.headers.get('Content-Length') or 0)
             if fn is None or h.headers.get_content_type() != 'application/json':
                 return h._send(404, {'error': 'not_found'})
             cuerpo = h._json_body(n)
+            if PRACTICA and accion == 'practicar':
+                return h._send(200, practicar(cuerpo))
             if PRACTICA:
                 raise Falla('practica')
             if accion in ('notas', 'notas-laptop'):           # no espera ni hace esperar a las partidas
