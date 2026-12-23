@@ -31,6 +31,22 @@ def cambia(archivo, viejo, nuevo):
 # ---- motor
 cambia('engine/app.py', 'keys = _codec_keys() if relayworker.load_token() else None', 'keys = _codec_keys()')   # el cifrado con tu propia PS5
 cambia('engine/app.py', '\n    UPDATER.start()\n', '\n')                       # sin avisos de versiones de Save Garage
+# Watch It hace comprar uno de los conjuntos de Nola: mientras no se termine, los botones que añaden todo dejan fuera las 72 prendas
+# de Lucia que vende esa tienda (inventario del juego 1.0.2.1). No se ofrecen para quitar: pueden ser compradas.
+NOLA = (
+    '02dad88b 0db1f724 1016725b 12218da4 169288e9 1ddbb195 1e886604 240fdc5a 283dec85 2a8310c1 2b393269 2beab321 '
+    '2beeb3a1 2e253f6e 306788ad 356dd6ec 36f36229 3ec38d8f 4526856c 4949086f 49737a3b 4a682c73 4ddb4aae 52763997 '
+    '536c21f7 53ad3617 56cecf54 5a6acbe2 5a98b754 6cac4f35 6d3b06ac 6ffaf0ae 7a6deab8 7ba5a300 7e11cc52 801094c7 '
+    '86afec11 8b373824 8e90803f 8fc8b43f 95b4268a 9d8ddcd1 ab8e0c0d ad480381 b0e82355 b9d0a892 c3377285 c3c3af5b '
+    'c7c4eb4b ca1e3d2d ca9c200b ce4f518f d0c60d9e d17e4eb4 d23fb8bb d4abd12b d7099130 d7e4213a d8e3dab8 daaa1caa '
+    'dc56d04a df709aa2 e4ff3154 e54f9bec e7694a4a e832a1b2 ecac0e87 edbb4cec f3d6736b f41cffd6 fa77580b fdce7ad1 ').split()
+cambia('engine/storyblock.py', "    {'id': 'watchit', 'title': 'Watch It', 'chapter': 4, 'done': (0xd39f75a7,)},                    # clb_promo, Nola\n",
+       f"    {{'id': 'watchit', 'title': 'Watch It', 'chapter': 4, 'done': (0xd39f75a7,), 'items': {{'lucia': {NOLA!r}, 'jason': []}}}},\n")
+cambia('engine/storyblock.py', "'done': any(r in done for r in m['done'])}\n                        for m in SHOP_STEPS]", "'done': any(r in done for r in m['done']), 'items': m.get('items')}\n                        for m in SHOP_STEPS]")
+cambia('engine/storyblock.py', "    pend = {w: set() for w in CHARACTERS}\n    for m in MISSIONS:\n",
+       "    pend = {w: set() for w in CHARACTERS}\n    for m in out['shopSteps']:\n        for w in CHARACTERS if m['items'] and not m['done'] else ():\n            pend[w].update(int(h, 16) for h in m['items'][w])\n    for m in MISSIONS:\n")
+cambia('ui/app.js', "sbOf(file).shopSteps || [] : []).filter(m => !m.done);", "sbOf(file).shopSteps || [] : []).filter(m => !m.done && !m.items);")
+cambia('ui/app.js', "    return sbLeft(file, who).filter(m => (m.items", "    return [...sbLeft(file, who), ...(sbOf(file)?.shopSteps || []).filter(m => !m.done && m.items)].filter(m => (m.items")
 # ---- interfaz
 cambia('ui/i18n.js', "localStorage.getItem(KEY) || 'en'", "localStorage.getItem(KEY) || 'es'")          # en español de inicio
 cambia('ui/app.js', "NW3.on = localStorage.getItem(NW3_KEY) === '1'", "NW3.on = localStorage.getItem(NW3_KEY) !== '0'")   # el guardarropa 3D, activo
@@ -73,6 +89,7 @@ cambia('ui/app.js', '  function wdSubTabs(s, gunsHere, sub) {\n', """  window.Ta
     libre: (f, who, sl) => oeFree(f, who, oeChar(f, who), sl), pon: (f, who, slot, x) => oeSet(f, who, slot, x),
     pelo: (f, who, k, id) => bbSetPick(f, who, k, id), cuentaPelo: x => bbCount(x),
     dibuja: () => wdRender(true), abre: (f, who, slot) => oeOpen(f, who, slot),
+    ver: async (f, who, slot, l, label) => { nw3Set(true); NW3.look = {file: f, who, slot, label, kits: l.prendas, pelo: l.pelo}; await oeOpen(f, who, slot); },
     guardado: () => { const s = slotOf(S.slot); return !!s && !dirty(s); },
     ve: who => { S.wd.who = who; }, avisa: (m, k) => toast(m, k)});
   function wdSubTabs(s, gunsHere, sub) {
@@ -106,10 +123,13 @@ cambia('ui/wardrobe/data.js', "      colour: {name: x.cn || '',", "      colour:
 cambia('ui/wardrobe/data.js', "      for (const w of Object.keys(L)) L[w]?.prep.clear();                   // the search reads the new names", "      for (const w of Object.keys(L)) { L[w]?.prep.clear(); L[w]?.built.clear(); }")
 cambia('ui/app.js', "      stageSlot: (who, slot, target, opts) => {", """      pelo: (who, id) => window.TallerPelo.busca(S.items[file()]?.barber, who, id),
       ponPelo: (who, ids) => { const f = file(); if (!f) return;
-        window.TallerPelo.pon(draftOf(f), S.items[f]?.barber, who, ids, NW3.cabello || [], (k, id) => bbSetPick(f, who, k, id)); NW3.cabello = [...ids]; wdRender(false); },
-      tonoPelo: who => { const f = file(); return f ? window.TallerPelo.tono(draftOf(f), S.items[f]?.barber, who) : null; },
+        window.TallerPelo.pon(draftOf(f), S.items[f]?.barber, who, ids, NW3.cabello || [], (k, id) => bbSetPick(f, who, k, id)); NW3.cabello = [...ids];
+        const v = NW3.vista;
+        if (v && v.file === f && v.who === who) { for (const [k, de] of [['colour', 'style'], ['beardColour', 'beard']]) if (v.pelo[k] && ids.includes(v.pelo[de])) bbSetPick(f, who, k, v.pelo[k]); NW3.vista = null; }
+        wdRender(false); },
+      tonoPelo: who => { const f = file(), v = NW3.vista; return f ? window.TallerPelo.tono(v && v.file === f && v.who === who ? {barber: {[who]: v.pelo}} : draftOf(f), S.items[f]?.barber, who) : null; },
       stageSlot: (who, slot, target, opts) => {""")
-cambia('ui/app.js', "      takeEdit: () => { const e = NW3.edit, f = file(); NW3.edit = null;", "      takeEdit: () => { const e = NW3.edit, f = file(); NW3.edit = null; NW3.cabello = [];")
+cambia('ui/app.js', "      takeEdit: () => { const e = NW3.edit, f = file(); NW3.edit = null;", "      takeEdit: () => { const e = NW3.edit, f = file(), l = NW3.look; NW3.edit = null; NW3.cabello = []; NW3.look = null;\n        if (e) NW3.vista = null;\n        if (e && l && l.file === f && l.who === e.who && l.slot === e.slot) {      // Ver en 3D: el look se prueba en el editor; no queda en los cambios hasta que lo guardes desde ahí\n          NW3.vista = l;\n          return {who: l.who, slot: l.slot, label: l.label, flag: 0, allowUnwritten: false, kits: [...l.kits.map(k => [...k]), ...[l.pelo.style, l.pelo.beard].filter(Boolean).map(id => [id, '44e21c90'])]};\n        }")
 cambia('ui/app.js', "        return t?.kits?.length ? {who: e.who, slot: e.slot,", "        if (t?.kits?.length) NW3.cabello = window.TallerPelo.elegidas(draftOf(f), e.who);\n        return t?.kits?.length ? {who: e.who, slot: e.slot,")
 cambia('ui/app.js', "kits: t.kits.map(k => [k[0], k[1]])} : null; },", "kits: [...t.kits.map(k => [k[0], k[1]]), ...NW3.cabello.map(id => [id, '44e21c90'])]} : null; },")
 # el color de pelo y de barba elegido en Barbería, también en el 3D (aproximado, con las muestras de Save Garage)

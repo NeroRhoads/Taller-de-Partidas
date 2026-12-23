@@ -40,12 +40,27 @@
   // el espacio donde este look está puesto sin guardar, o null
   const puesto = (f, l) => Object.entries(P.borrador(f).outfitEditor?.[l.who]?.slots || {}).find(([, x]) => x && igual(x.kits, l.prendas))?.[0] || null;
 
+  // el primer espacio vacío que no sea el que lleva puesto; avisa y da null si no hay
+  function vacio(f, l, c) {
+    const sl = c.slots.find(x => !x.unknown && x.slot !== c.current?.slot && P.libre(f, l.who, x));
+    if (!sl) P.avisa(`${l.de} no tiene espacios de atuendo vacíos. Quita uno en Atuendos guardados y vuelve a intentarlo.`, 'bad');
+    return sl;
+  }
+  // solo para verlo: se abre en el editor 3D y no queda en los cambios
+  async function ver(f, l) {
+    const datos = await P.lee(f), c = datos.characters?.find(x => x.key === l.who);
+    if (!c || c.problem) return P.avisa('No pude leer los atuendos de esta partida.', 'bad');
+    const sl = vacio(f, l, c);
+    if (!sl) return;
+    await P.ver(f, l.who, sl.slot, l, datos.generic);
+    P.avisa('Solo lo estás viendo. Para agregarlo, vuelve y toca Usar este look.');
+  }
   async function pon(f, l) {
     const datos = await P.lee(f), c = datos.characters?.find(x => x.key === l.who);
     if (!c || c.problem) return P.avisa('No pude leer los atuendos de esta partida. No se cambió nada.', 'bad');
     if (puesto(f, l)) return;
-    const sl = c.slots.find(x => !x.unknown && x.slot !== c.current?.slot && P.libre(f, l.who, x));
-    if (!sl) return P.avisa(`${l.de} no tiene espacios de atuendo vacíos. Quita uno en Atuendos guardados y vuelve a intentarlo.`, 'bad');
+    const sl = vacio(f, l, c);
+    if (!sl) return;
     P.ve(l.who);
     P.pon(f, l.who, sl.slot, {kits: l.prendas.map(k => [...k]), label: datos.generic, flag: 0});
     if (puesto(f, l) !== sl.slot) return;
@@ -69,7 +84,7 @@
         ${slot ? `<p class="tl-si" role="status">✓ ${ya ? 'Guardado en esta partida.' : 'Agregado a tus cambios. Falta guardarlos en la partida.'}</p>
           <div class="tl-b"><button type="button" class="mp-b mp-1" data-tl="abre" data-tl-id="${l.id}">Modificar en 3D</button><button type="button" class="mp-b" data-tl="quita" data-tl-id="${l.id}">Quitar</button></div>`
         : `<p>Usa un espacio vacío, así que no reemplaza ningún atuendo. ${l.pelos || 'El peinado y la barba sí cambian'} en todos los atuendos de ${l.de}.</p>
-          <div class="tl-b"><button type="button" class="mp-b mp-1" data-tl="pon" data-tl-id="${l.id}">Usar este look</button></div>`}</section>`; }).join('');
+          <div class="tl-b"><button type="button" class="mp-b mp-1" data-tl="pon" data-tl-id="${l.id}">Usar este look</button><button type="button" class="mp-b" data-tl="ver" data-tl-id="${l.id}">Ver en 3D</button></div>`}</section>`; }).join('');
   }
   document.addEventListener('click', async e => {
     const b = e.target.closest?.('[data-tl]'), f = P?.archivo(), l = b && LOOKS.find(x => x.id === b.dataset.tlId);
@@ -77,6 +92,7 @@
     ocupado = true;
     try {
       if (b.dataset.tl === 'abre') { const slot = puesto(f, l); if (slot) await P.abre(f, l.who, slot); return; }
+      if (b.dataset.tl === 'ver') return await ver(f, l);
       if (b.dataset.tl === 'pon') await pon(f, l); else quita(f, l);
       P.dibuja();
     } catch { P.avisa('No se pudo cambiar el look.', 'bad'); } finally { ocupado = false; }
