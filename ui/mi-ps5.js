@@ -230,7 +230,7 @@
       h('header', {}, h('h2', {id: 'mp-t'}, E.practica ? 'Práctica' : 'Mi PS5'), h('button', {clase: 'mp-x', type: 'button', disabled: !!ocupado, 'aria-label': 'Cerrar', onclick: () => dlg.close()}, '✕')),
       h('div', {role: 'status', 'aria-live': 'polite'}, ocupado && h('p', {clase: 'mp-va'}, ocupado),
         aviso && h('p', {clase: aviso.mal ? 'mp-aviso mp-mal' : 'mp-aviso'}, aviso.texto, aviso.detalle && h('small', {}, aviso.detalle))),
-      ...[cuerpo, otra, !E.hayAbierta && delTelefono(), respaldos(), enviarLaptop()].filter(Boolean),
+      ...[!E.hayAbierta && window.TallerBuscar?.nodo(), cuerpo, otra, !E.hayAbierta && delTelefono(), respaldos(), enviarLaptop()].filter(Boolean),
       ...(E.lista && !cambiar && !E.practica ? [h('p', {clase: 'mp-pie'}, 'PS5 en ' + E.host + ' ', h('button', {type: 'button', clase: 'mp-liga', disabled: !!ocupado, onclick: () => { cambiar = true; revision = null; pinta(); }}, 'Cambiar o revisar'))] : []));
   }
   async function mostrar() {

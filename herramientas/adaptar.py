@@ -44,6 +44,7 @@ cambia('ui/wardrobe/viewer.js', 'get on() { return this.pick ?? !view?.software;
 cambia('ui/wardrobe/viewer.js', 'return phone() ? 12 :', 'return phone() ? 24 :')
 cambia('ui/wardrobe/viewer-hair.js', 'vec3(0.022) * s1 + col * vec3(0.5, 0.4, 0.3) * s2', 'vec3(0.05) * s1 + (col * vec3(0.5, 0.4, 0.3) + vec3(0.012, 0.01, 0.009)) * s2')
 # lo que esta versión no usa: Xbox, VODKA, GarlicSaves, vincular y la Transferencia de datos. Todas las secciones de edición siguen
+# TallerBuscar (ui/por-confirmar.js) es temporal y solo sale sin partida abierta: aquí y en la ventana Mi PS5
 cambia('ui/app.js', '  function viewConnect() {\n', '''  function viewConnect() {
     return `<section class="taller-inicio" data-no-i18n><h1>Abre una partida</h1>
         <p>Baja una de tu PS5, sigue con una que ya tengas en el teléfono o abre un archivo.</p>
@@ -53,8 +54,7 @@ cambia('ui/app.js', '${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)
        '<section class="taller-inicio" data-no-i18n><h2 class="h3">Cuando termines</h2><p>Guarda tus cambios y luego súbela a tu PS5 o guarda una copia.</p><button type="button" class="mp-b mp-1" data-mp-abrir>Subir, guardar copia o cerrar</button></section>')
 cambia('ui/app.js', 'const direct = !xboxUI() && st.localEdit && !st.encrypted', 'const direct = false && st.localEdit && !st.encrypted')
 cambia('ui/app.js', "'Export the file, or prepare to send it to the PS5.'", "'Para subirla o guardar una copia, toca la barra de arriba.'")
-# TallerBuscar (ui/por-confirmar.js) es temporal: prendas y peinados por confirmar en el juego
-cambia('ui/app.js', '${supportNudge()}<section class="hub"', '${window.TallerBuscar?.boton() || \'\'}<section class="hub"')
+cambia('ui/app.js', '${supportNudge()}<section class="hub"', '<section class="hub"')
 cambia('ui/app.js', '  const stepGuide = topic => guideUrl(topic) ?', '  const stepGuide = topic => false && guideUrl(topic) ?')
 cambia('ui/app.js', "{help: ['connect', 'not-listed']}]];", "{help: ['connect', 'not-listed']}]].filter(f => !f[2].view && !['send', 'connect'].includes(f[2].help?.[0]));")
 cambia('ui/app.js', '    const list = FIND.map(([t, w, k, go]) => ({t, w, k, go}));',

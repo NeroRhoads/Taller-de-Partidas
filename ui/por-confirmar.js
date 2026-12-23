@@ -1,7 +1,8 @@
 // Taller de Partidas (versión modificada de Save Garage, no la oficial).
 // Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 // TEMPORAL: lista de prendas y peinados por confirmar dentro del juego. No lee ni cambia la partida y no usa la red; las
-// casillas se guardan en este teléfono. Para quitarla: este archivo y sus líneas en herramientas/adaptar.py y taller.css.
+// casillas se guardan en este teléfono. Solo sale sin partida abierta. Para quitarla: este
+// archivo y sus líneas en herramientas/adaptar.py, mi-ps5.js y taller.css.
 (() => {
   'use strict';
   const FT = 'Ferruccio Tucci, en Ocean Beach. Hay más sucursales en Decor District, Capri y Waning Sands.';
@@ -47,5 +48,6 @@
     try { localStorage.setItem(KEY, JSON.stringify([...hecho])); } catch { /* sin espacio: queda hasta cerrar la app */ }
     for (const n of document.querySelectorAll('[data-pc-n]')) n.textContent = `${cuenta()} de ${TODO.length}`;
   });
-  window.TallerBuscar = {boton};
+  const nodo = () => { const d = document.createElement('div'); d.innerHTML = boton(); return d.firstElementChild; };
+  window.TallerBuscar = {boton, nodo};
 })();
