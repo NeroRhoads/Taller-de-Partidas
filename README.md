@@ -68,7 +68,8 @@ entrega archivos. Las copias viajan sin cifrar por tu red, así que úsalo solo 
 - **Copias a la computadora**, opcionales, por la red local.
 - Aparte de la red local, solo se conecta al archivo público de claves (raw.githubusercontent.com). No usa GarlicSaves,
   savegarage.dev ni el aviso de versiones nuevas.
-- **Practicar sin consola:** abre una partida inventada (`practica/SARC0001`) con sus propios datos y sin red.
+- **Practicar sin consola:** abre una copia de la última partida que abriste en la app, con sus propios datos y sin red. La
+  original no se toca y la copia no se puede subir a la consola. Si no hay ninguna, usa una inventada (`practica/SARC0001`).
 - **Editor 3D con modelos del usuario:** la app los importa de un zip con `manifest.json`.
 - Editor de atuendos acomodado para el teléfono, con los nombres de las prendas en español.
 - Nombre, logo e ícono propios; en español de inicio.
@@ -91,7 +92,7 @@ reemplaza el anterior en Releases.
 | `python/laptop.py` | Manda las copias a la computadora |
 | `laptop/recibir.py` | Las recibe en la computadora |
 | `ui/mi-ps5.js` | La pantalla **Mi PS5** |
-| `pruebas/` | Pruebas con una PS5 simulada: `python pruebas/prueba_consola.py` y `python pruebas/prueba_laptop.py` |
+| `pruebas/` | Pruebas con una PS5 simulada: `prueba_consola.py`, `prueba_laptop.py` y `prueba_practica.py` |
 
 ## Licencia
 

@@ -35,7 +35,7 @@
     if (!m?.practica) return;
     const p = document.createElement('p');
     p.className = 'taller-practica'; p.dataset.noI18n = '';
-    p.textContent = 'Modo de práctica · sin PS5';
+    p.textContent = m.propia ? 'Modo de práctica · copia de tu partida, sin PS5' : 'Modo de práctica · partida inventada, sin PS5';
     document.body.prepend(p);
   }).catch(() => {});
 })();

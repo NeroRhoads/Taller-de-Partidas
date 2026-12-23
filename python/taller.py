@@ -4,11 +4,14 @@
 import ipaddress
 import json
 import os
+import re
+import shutil
 import socket
 import sys
 import threading
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 _iniciado = False
@@ -17,7 +20,7 @@ _error = None
 # Android no deja que una app normal escuche en puertos menores a 1024, así que el motor usa estos
 # y se anuncia a la PS5 en lugar de esperar su búsqueda en UDP 1006.
 PUERTOS = {'SAVEGARAGE_DT_PORT': '41004', 'SAVEGARAGE_DT_DATA_PORT': '41005', 'SAVEGARAGE_DT_DISCOVERY_PORT': '41006'}
-PUERTO_MODELOS = 8907
+PUERTO_MODELOS = 8908         # cambió de 8907 en la v7, para soltar lo que la página guardaba de antes
 # Lo único de internet que se permite: el archivo público de claves, que el motor revisa con su huella.
 PERMITIDOS = {'raw.githubusercontent.com'}
 TIPOS = {'.glb': 'model/gltf-binary', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp'}
@@ -100,13 +103,22 @@ def servir_modelos(carpeta):
             datos = b''
             ok = tipo and f.startswith(raiz + os.sep) and os.path.isfile(f)
             if ok:
+                s = os.stat(f)
+                marca = '"%x-%x"' % (s.st_mtime_ns, s.st_size)
+                if self.headers.get('If-None-Match') == marca:
+                    self.send_response(304)
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.send_header('ETag', marca)
+                    self.end_headers()
+                    return
                 with open(f, 'rb') as a:
                     datos = a.read()
             self.send_response(200 if ok else 404)
             self.send_header('Access-Control-Allow-Origin', '*')
             if ok:
                 self.send_header('Content-Type', tipo)
-                self.send_header('Cache-Control', 'no-cache' if tipo.endswith('json') else 'max-age=86400')
+                self.send_header('Cache-Control', 'no-cache')
+                self.send_header('ETag', marca)
             self.send_header('Content-Length', str(len(datos)))
             self.end_headers()
             self.wfile.write(datos)
@@ -114,6 +126,43 @@ def servir_modelos(carpeta):
     srv = ThreadingHTTPServer(('127.0.0.1', PUERTO_MODELOS), H)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, name='modelos', daemon=True).start()
+
+
+def partida_propia(datos):
+    """Para practicar: la partida del usuario tocada más recientemente en el modo normal, solo para copiarla. O None.
+    datos es la carpeta de práctica (…-practica); la del modo normal está al lado y aquí nunca se escribe en ella."""
+    if not datos.endswith('-practica'):
+        return None
+    raiz = Path(datos[:-len('-practica')]) / 'decrypted-edits'
+    sesiones = {}
+    for patron in ('*/dec/*/*', '*/edited/*'):           # si se editó, vale la editada
+        for f in raiz.glob(patron):
+            if re.fullmatch(r'SARC[0-9]{4}|memory\.dat', f.name) and f.is_file():
+                sesiones[f.relative_to(raiz).parts[0]] = f
+    return max(sesiones.values(), key=lambda f: f.stat().st_mtime, default=None)
+
+
+def abrir_practica(app, raiz, propia):
+    """Abre la copia de la partida del usuario, o la inventada si no hay o no se puede leer. Dice si es la suya."""
+    for d in (Path(app.DATA) / 'decrypted-edits').glob('*'):
+        if d.is_dir() and not (d / 'edited').is_dir():
+            shutil.rmtree(d, ignore_errors=True)         # copias de prácticas pasadas que no se editaron
+    if propia:
+        try:
+            sesion = next(p for p in propia.parents if p.parent.name == 'decrypted-edits')
+            try:
+                titulo = app.enc_title(sesion / app.ENC_DIR) or ''
+            except Exception:
+                titulo = ''
+            f = sesion / app.SAVED_AT
+            # sin la imagen cifrada: lo que se practica no se puede volver a cifrar ni subir a la consola
+            app.open_decrypted(propia.name, propia.read_bytes(), titulo or 'Copia de tu partida',
+                               saved_at=f.read_text('ascii').strip() if f.is_file() else None)
+            return True
+        except Exception:
+            traceback.print_exc()
+    app.open_decrypted('SARC0001', (Path(raiz) / 'practica' / 'SARC0001').read_bytes(), 'Partida de práctica')
+    return False
 
 
 def configurar(datos, hay_modelos):
@@ -132,7 +181,7 @@ def configurar(datos, hay_modelos):
 
 def start(raiz, datos, modelos='', practica=False):
     """Arranca el motor una sola vez por proceso. raiz: carpeta con engine/, vendor/ y ui/; datos: carpeta de datos
-    (otra distinta en práctica); modelos: carpeta con manifest.json, o vacío; practica: partida inventada, sin red."""
+    (otra distinta en práctica); modelos: carpeta con manifest.json, o vacío; practica: copia de la partida del usuario (o una inventada), sin red."""
     global _iniciado
     if _iniciado:
         return
@@ -160,15 +209,13 @@ def _correr(raiz, datos, modelos, practica):
         configurar(datos, hay)
         if hay:
             servir_modelos(modelos)
-        with open(os.path.join(raiz, 'ui', 'taller-modo.json'), 'w', encoding='utf-8') as f:
-            json.dump({'practica': practica, 'modelos': hay}, f)
         cerrar_red(practica)
         import app
         import consola
         consola.instalar(app, practica)
-        if practica:
-            with open(os.path.join(raiz, 'practica', 'SARC0001'), 'rb') as f:
-                app.open_decrypted('SARC0001', f.read(), 'Partida de práctica')
+        propia = abrir_practica(app, raiz, partida_propia(datos)) if practica else False
+        with open(os.path.join(raiz, 'ui', 'taller-modo.json'), 'w', encoding='utf-8') as f:
+            json.dump({'practica': practica, 'propia': propia, 'modelos': hay}, f)
         app.main()
     except BaseException:
         _error = traceback.format_exc()

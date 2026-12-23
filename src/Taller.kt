@@ -292,7 +292,7 @@ class MainActivity : Activity() {
         col.addView(boton("Trabajar con mi PS5", Color.rgb(255, 77, 141), Color.WHITE) { arrancar(false) })
         col.addView(letrero("Conecta, descarga, edita y regresa tu partida. También abre las que ya descargaste.", 14f, gris))
         col.addView(boton("Practicar sin consola", Color.rgb(255, 209, 102), Color.rgb(27, 20, 0)) { arrancar(true) })
-        col.addView(letrero("Abre una partida inventada. No usa la red ni toca tus partidas.", 14f, gris))
+        col.addView(letrero("Abre una copia de la última partida que abriste en la app. No usa la red ni cambia la original.", 14f, gris))
         val hay = Modelos.hay(this)
         col.addView(boton(if (hay) "Cambiar los modelos 3D" else "Importar los modelos 3D", Color.rgb(58, 52, 104), Color.WHITE) { pedirModelos() })
         col.addView(letrero(if (hay) "Modelos 3D listos." else "Elige el archivo modelos3d.zip que copiaste al teléfono. Sin él, la app funciona sin vista 3D.", 14f, gris))
