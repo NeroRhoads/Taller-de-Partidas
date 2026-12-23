@@ -40,8 +40,9 @@
     {id: 'b-dorado', foto: 'd5dc5561', t: 'Wavy Side Part & Gold Pin', d: 'Oomph!, en Washington Beach.', p: '$95'},
     {id: 'b-mymy', foto: '254bc70b', t: 'High Bun & MyMy Clip', d: 'Se desbloquea escaneando con WAiNK una revista en una mansión de Coconut Cove Court, al oeste de Capri: piso de arriba, junto a la ventana. Después se compra en la peluquería.', p: '$78'},
     {id: 'b-flor', foto: '27cb6724', t: 'Floral Bun & Wavy Framing', d: 'Se desbloquea escaneando con WAiNK una revista en Studio In House, al sur de Decor District: taller junto al mural del caballo, en el piso, detrás de una moto. Después se compra en la peluquería.', p: '$95'},
-    {id: 'b-clasped', foto: '4c3b26b0', t: 'Clasped Bun & Wavy Bangs', d: 'No lo encontré en ninguna guía. Si no te sale en las peluquerías, sáltalo.'},
-    {id: 'b-clip', foto: 'e69792b9', t: 'Straight Side Ponytail & Clip', d: 'No lo encontré en ninguna guía. Si no te sale en las peluquerías, sáltalo.'},
+    {id: 'b-clasped', foto: '4c3b26b0', t: 'Clasped Bun & Wavy Bangs', d: 'A Better You, en Belville (ahí mismo está el Straight Side Ponytail & Pin). También en Oomph!, en Washington Beach, y en Gabriel Wexler, en Ocean Beach.', p: '$110'},
+    {id: 'b-clip', foto: 'e69792b9', t: 'Straight Side Ponytail & Clip', d: 'AU Courant, en Peacock Bay.', p: '$77'},
+    {id: 'b-diadema', ruta: 'hair/lucia/a67523e5', t: 'Pelo lacio con diadema negra (Black)', d: 'Onyx Salon, en Decor District. También en A Better You (Belville), AU Courant (Peacock Bay) y Hair By Clair (Capri).', p: '$62', f: 'Esta es solo para salir de una duda: ¿la diadema es lisa o trae perlas? Con una captura de frente y una de lado basta.'},
   ].map(x => ({...x, q: 'Foto de Lucia'}));
   const PASOS = [
     {id: 'puesto', t: 'Ponle todo a Jason'}, {id: 'atuendo', t: 'Guárdalo como atuendo en su clóset'}, {id: 'l-puesto', t: 'Ponle todo a Lucia y guárdalo como atuendo en su clóset'}, {id: 'guardado', t: 'Haz un guardado manual'},
@@ -81,10 +82,10 @@
     ${[['Jason', COSAS], ['Lucia', LUCIA]].map(([q, L]) => `<section><h3>Qué comprar para ${q}</h3><ul class="mp-lista">${L.map(x => `<li class="pc">${casilla(x)}${x.foto ? `<img class="pc-foto" data-pc-foto="${x.q.toLowerCase()}/${x.foto}" alt="" hidden>` : ''}
       <p><b>En español:</b> ${x.es}</p><p><b>Color:</b> ${x.c}</p><p><b>Dónde:</b> ${x.d}</p>${x.p ? `<p><b>Precio:</b> ${x.p}</p>` : ''}<p>${x.f}</p>${nota(x)}</li>`).join('')}</ul></section>`).join('')}
     <section><h3>Fotos de peinados de Lucia</h3>
-      <p>A estos 8 les falta el broche en el visor 3D. Con capturas del juego Claude puede ver dónde va. Son opcionales: con uno ya ayudas.</p>
+      <p>A los primeros 8 les falta el broche en el visor 3D. Con capturas del juego Claude puede ver dónde va. Son opcionales: con uno ya ayudas.</p>
       <ul class="pc-como"><li>Toma 4 capturas como las del ejemplo: de frente, de cada lado y por atrás.</li><li>Acerca la cámara hasta que la cabeza llene casi toda la imagen, con buena luz y sin sombrero.</li><li>Toma una más, bien de cerca, del broche. En el ejemplo no sale porque es justo lo que falta.</li><li>Pásale las capturas a Claude en el chat. El botón de abajo solo manda texto.</li></ul>
-      <ul class="mp-lista">${BROCHES.map(x => `<li class="pc">${casilla(x)}<img class="pc-guia" data-pc-foto="guia/${x.foto}" alt="Ejemplo de las cuatro tomas: de frente, lado izquierdo, lado derecho y por atrás" hidden>
-      <p><b>Dónde:</b> ${x.d}</p>${x.p ? `<p><b>Precio:</b> ${x.p}</p>` : ''}${nota(x)}</li>`).join('')}</ul></section>
+      <ul class="mp-lista">${BROCHES.map(x => `<li class="pc">${casilla(x)}<img class="pc-guia" data-pc-foto="${x.ruta || `guia/${x.foto}`}" alt="${x.ruta ? `Así se ve en el visor 3D: ${x.t}` : 'Ejemplo de las cuatro tomas: de frente, lado izquierdo, lado derecho y por atrás'}" hidden>
+      <p><b>Dónde:</b> ${x.d}</p>${x.p ? `<p><b>Precio:</b> ${x.p}</p>` : ''}${x.f ? `<p>${x.f}</p>` : ''}${nota(x)}</li>`).join('')}</ul></section>
     <section><h3>Después</h3><ul class="mp-lista">${PASOS.map(x => `<li>${casilla(x)}</li>`).join('')}</ul>${nota(GENERAL)}</section>
     <p class="pc-falta" data-pc-aviso hidden></p><button type="button" class="mp-b mp-1" data-pc-manda>Mandar a mi laptop</button><p class="mp-aviso" role="status" data-pc-estado hidden></p>
     <p class="mp-pie">Los lugares y precios vienen de guías de internet y no todas coinciden. Si algo no está ahí, anota dónde lo encontraste.</p>
