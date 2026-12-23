@@ -72,7 +72,8 @@ entrega archivos. Las copias viajan sin cifrar por tu red, así que úsalo solo 
   Se puede modificar antes de guardar. Aún sin probar en consola.
 - **Practicar sin consola:** abre una copia de la última partida que abriste en la app, con sus propios datos y sin red. La
   original no se toca y la copia no se puede subir a la consola. Si no hay ninguna, usa una inventada (`practica/SARC0001`).
-- **Editor 3D con modelos del usuario:** la app los importa de un zip con `manifest.json`.
+- **Editor 3D con modelos del usuario:** la app los importa de un zip con `manifest.json`. Uno que solo trae
+  autos se suma a los que ya hay.
 - Editor de atuendos acomodado para el teléfono, con los nombres de las prendas en español.
 - Nombre, logo e ícono propios; en español de inicio.
 
