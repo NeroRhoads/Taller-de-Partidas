@@ -400,7 +400,7 @@ def restaurar(b):
 
 PRACTICA = False
 ACCIONES = {'preparar': preparar, 'partidas': partidas, 'abrir': abrir, 'subir': subir, 'restaurar': restaurar, 'copia-abierta': copia_abierta,
-            'laptop-conectar': laptop.conectar, 'laptop-enviar': laptop.enviar, 'laptop-olvidar': laptop.olvidar}
+            'laptop-conectar': laptop.conectar, 'laptop-enviar': laptop.enviar, 'laptop-olvidar': laptop.olvidar, 'notas': laptop.notas}
 
 
 def instalar(motor, practica):
@@ -425,6 +425,8 @@ def instalar(motor, practica):
             cuerpo = h._json_body(n)
             if PRACTICA:
                 raise Falla('practica')
+            if accion == 'notas':           # no espera ni hace esperar a las partidas
+                return h._send(200, fn(cuerpo))
             if not UNO.acquire(blocking=False):
                 raise Falla('ocupada')
             try:

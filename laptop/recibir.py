@@ -19,10 +19,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 MAXIMO = 64 * 1024 * 1024
-NOMBRE = re.compile(r'SARC00[0-9]{2}|memory\.dat|sdimg_SAVEDATASARC00[0-9]{2}|sdimg_sce_sdmemory')
+NOMBRE = re.compile(r'SARC00[0-9]{2}|memory\.dat|sdimg_SAVEDATASARC00[0-9]{2}|sdimg_sce_sdmemory|notas\.txt')
 FECHA = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}')
 MOMENTOS = {'consola': 'como estaba en la PS5 (cifrada)', 'abierta': 'recién abierta', 'editada': 'con tus cambios',
-            'subida': 'lo que se subió a la PS5 (cifrada)'}
+            'subida': 'lo que se subió a la PS5 (cifrada)', 'notas': 'tus comentarios'}
 LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 TURNO = threading.Lock()
 

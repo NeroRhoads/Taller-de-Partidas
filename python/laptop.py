@@ -25,6 +25,8 @@ MENSAJES = {
     'laptop_datos': 'Escribe la dirección y el código de 12 letras y números que muestra la ventana del receptor en tu laptop.',
     'laptop_sin_conexion': 'La laptop no respondió. Revisa que el receptor esté abierto, que estén en el mismo Wi-Fi y que el Firewall de Windows lo permita.',
     'laptop_codigo': 'Contestó, pero el código no coincide. Escríbelo otra vez como aparece en la laptop.',
+    'notas_datos': 'No hay comentarios que mandar, o son demasiado largos.',
+    'notas_sin_laptop': 'Tus comentarios están guardados en el teléfono. Para mandarlos, conecta antes tu laptop en Mi PS5, Enviar copias a mi laptop.',
     'laptop_guardar': 'La laptop recibió la copia, pero no pudo guardarla. Revisa el espacio en disco.',
 }
 
@@ -110,6 +112,7 @@ def olvidar(_=None):
         (DATOS / 'taller-laptop.json').unlink(missing_ok=True)
         for p in _cola():
             p.unlink(missing_ok=True)
+        _nota().unlink(missing_ok=True)
     ultimo.update(ok=None, cuando=None, error=None)
     return estado()
 
@@ -136,6 +139,55 @@ def encolar(momento, nombre, datos):
         AVISO.set()
     except Exception as e:
         ultimo.update(ok=False, error=repr(e)[:200])
+
+
+# ---- comentarios del usuario (ui/por-confirmar.js, temporal). Aparte de las copias: su propio archivo, su propio candado y sin
+# tocar 'ultimo' ni la cola, para que nada de aquí detenga ni retrase las partidas
+NOTA = threading.Lock()
+
+
+def _nota():
+    return DATOS / 'notas-laptop.txt'
+
+
+def notas(b):
+    t = b.get('texto')
+    if not isinstance(t, str) or not t.strip() or len(t) > 40000:
+        raise FallaLaptop('notas_datos')
+    if not _ajustes():
+        raise FallaLaptop('notas_sin_laptop')
+    try:
+        with NOTA:
+            n = DATOS / 'notas-laptop.nuevo'
+            n.write_bytes(t.encode('utf-8', 'replace'))
+            os.replace(n, _nota())          # la última ya trae todo: reemplaza a la que estuviera esperando
+    except OSError as e:
+        raise FallaLaptop('notas_datos', repr(e))
+    return {'pendientes': 0 if enviar_notas() else 1}
+
+
+def enviar_notas():
+    """True si ya no queda ninguna por mandar."""
+    with NOTA:
+        a = _ajustes()
+        try:
+            datos = _nota().read_bytes()
+        except OSError:
+            return True
+        if not a:
+            return False
+        try:
+            saludar(a)
+            fecha, h, largo = time.strftime('%Y-%m-%d_%H-%M-%S'), hashlib.sha256(datos).hexdigest(), str(len(datos))
+            e, t = _pide(a, 'POST', '/copia', datos, {
+                'Content-Type': 'application/octet-stream', 'X-Taller-Fecha': fecha, 'X-Taller-Momento': 'notas', 'X-Taller-Nombre': 'notas.txt',
+                'X-Taller-Huella': h, 'X-Taller-Firma': firma(a['codigo'], 'copia', fecha, 'notas', 'notas.txt', h, largo)}, 6)
+            if e != 200 or t != h:
+                return False
+            _nota().unlink(missing_ok=True)
+            return True
+        except (FallaLaptop, OSError):
+            return False
 
 
 def enviar(_=None):
@@ -169,12 +221,16 @@ def enviar(_=None):
 
 def _vigila():
     while True:
-        AVISO.wait(CADA if _ajustes() and _cola() else None)
+        AVISO.wait(CADA if _ajustes() and (_cola() or _nota().exists()) else None)
         AVISO.clear()
         try:
             enviar()
         except Exception as e:
             ultimo.update(ok=False, error=repr(e)[:200])
+        try:
+            enviar_notas()                  # siempre después de las copias
+        except Exception:
+            pass
 
 
 def iniciar(datos):
