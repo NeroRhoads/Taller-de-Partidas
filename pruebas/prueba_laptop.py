@@ -48,32 +48,29 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(T.enviar()['pendientes'], 0)
         self.assertEqual(self.archivos(), {'consola/sdimg_SAVEDATASARC0000': b'c' * 1000000, 'abierta/SARC0000': b'a' * 1500000})
 
-    def test_notas_llegan_y_solo_espera_la_ultima(self):
-        with self.assertRaises(T.FallaLaptop) as c: T.notas({'texto': 'hola'})
-        self.assertEqual(c.exception.codigo, 'notas_sin_laptop')
+    def test_notas_solo_al_pedirlo_y_aparte_de_las_copias(self):
+        def falla(codigo, b={'texto': 'hola'}):
+            with self.assertRaises(T.FallaLaptop) as c: T.notas(b)
+            self.assertEqual(c.exception.codigo, codigo)
+            self.assertIn(codigo, T.MENSAJES)
+        falla('notas_sin_laptop')
         self.conecta()
-        for malo in ({}, {'texto': ' '}, {'texto': 5}, {'texto': 'x' * 40001}):
-            with self.assertRaises(T.FallaLaptop): T.notas(malo)
-        self.apaga()
-        antes = dict(T.ultimo)
-        T.notas({'texto': 'primera'})
-        self.assertEqual(T.notas({'texto': 'pantalón: ¿sí? ✓'})['pendientes'], 1)
-        self.assertEqual((T.ultimo, T.estado()['pendientes']), (antes, 0))      # no cuenta como copia ni como falla
-        self.prende(self.puerto)
-        self.assertTrue(T.enviar_notas())
+        for malo in ({}, {'texto': ' '}, {'texto': 5}, {'texto': 'x' * 40001}): falla('notas_datos', malo)
+        T.notas({'texto': 'pantalón: ¿sí? ✓'})
+        self.assertEqual(T.notas_laptop(), {'conectada': True})
         self.assertEqual(self.archivos(), {'notas/notas.txt': 'pantalón: ¿sí? ✓'.encode()})
-
-    def test_notas_rechazadas_no_detienen_las_copias(self):
-        self.conecta()
-        viejo, L.MOMENTOS = L.MOMENTOS, {k: v for k, v in L.MOMENTOS.items() if k != 'notas'}       # un receptor de antes
-        try:
-            self.assertEqual(T.notas({'texto': 'hola'})['pendientes'], 1)
-            T.encolar('abierta', 'SARC0000', b'a')
-            e = T.enviar()
-            self.assertEqual((e['pendientes'], e['ok']), (0, True))
-        finally:
-            L.MOMENTOS = viejo
-        self.assertEqual(self.archivos(), {'abierta/SARC0000': b'a'})
+        antes, viejo = dict(T.ultimo), L.MOMENTOS
+        L.MOMENTOS = {k: v for k, v in viejo.items() if k != 'notas'}       # un receptor de antes
+        try: falla('notas_receptor')
+        finally: L.MOMENTOS = viejo
+        self.apaga()
+        falla('laptop_sin_conexion')
+        self.assertEqual(T.notas_laptop(), {'conectada': False})
+        self.assertEqual((T.ultimo, T.estado()['pendientes']), (antes, 0))      # no cuenta como copia ni como falla
+        T.encolar('abierta', 'SARC0000', b'a')
+        self.prende(self.puerto)
+        self.assertEqual(T.enviar()['pendientes'], 0)
+        self.assertEqual(self.archivos(), {'notas/notas.txt': 'pantalón: ¿sí? ✓'.encode(), 'abierta/SARC0000': b'a'})     # lo fallido no se manda solo
 
     def test_laptop_apagada_espera_y_luego_llega(self):
         self.conecta()

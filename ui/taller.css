@@ -59,3 +59,4 @@
 .mp-caja > .pc-abre { margin: 0; }
 .pc-nota { display: grid; gap: .3rem; color: #cfcae6; font-size: .9rem; } .pc-nota textarea { inline-size: 100%; box-sizing: border-box; padding: .6rem .7rem; border: 1px solid #5a5296; border-radius: 10px; background: #0c0a1f; color: #f6f1ea; font: inherit; font-size: 1rem; resize: vertical; field-sizing: content; min-block-size: 4rem; }
 .mp textarea:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; } .mp [hidden] { display: none; }
+.pc-falta { display: block; color: #ffd166 !important; font-weight: 700; } .pc-abre .pc-falta { font-size: .85rem; }
