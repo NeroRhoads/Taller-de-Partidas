@@ -27,8 +27,6 @@
       f: 'Cualquier color del mismo zapato sirve para confirmar. El plateado (Silver) es el más barato que viene en la guía.'},
     {id: 'l-gargantilla', foto: '7c29d1b6', t: 'Fishbone Choker', es: 'Gargantilla raspa de pescado', c: 'Oro (Gold)', d: 'De’Luge Swimwear, en Ocean Beach.', p: '$7,500; la de plata, $4,300',
       f: 'Es la más cara: déjala al último. La de plata también sirve para confirmar.'},
-    {id: 'l-botines', foto: '960dec7c', t: 'Block Heel Ankle Boots', es: 'Botines con tacón bloque', c: 'Piel de serpiente beis (Beige Snakeskin)', d: 'This / That, en Waning Sands.', p: '$325; los de ante, $290',
-      f: 'Para el look de Majima. Cualquier color sirve para confirmar.'},
   ].map(x => ({...x, q: 'Lucia'}));
   const PASOS = [
     {id: 'puesto', t: 'Ponle todo a Jason'}, {id: 'atuendo', t: 'Guárdalo como atuendo en su clóset'}, {id: 'l-puesto', t: 'Ponle todo a Lucia y guárdalo como atuendo en su clóset'}, {id: 'guardado', t: 'Haz un guardado manual'},
