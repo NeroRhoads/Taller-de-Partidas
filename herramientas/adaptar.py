@@ -219,9 +219,46 @@ cambia(V, "    for (const x of list) x.U.sgInset.value = Math.min(INSET_MAX, x.u
     for (const x of ropa) x.alto = 0;
     for (let n = 0; n < ropa.length; n++) for (const a of ropa) for (const b of ropa) if (a !== b && parte.get(a.U) === 'top' && covers(a, b.layer) && !covers(b, a.layer)) a.alto = Math.min(3, Math.max(a.alto, b.alto + 1));
     const alto = Math.max(0, ...ropa.map(x => x.alto)), PASO = 0.012;
-    for (const x of list) x.U.sgInset.value = Math.min(INSET_MAX, x.up * INSET) + PASO * (x.alto != null ? alto - x.alto : x.up > 0 ? alto : 0);
+    // el pantalón sobresale hasta 2 cm de la camisa que lleva encima: un paso más para él y para lo que va debajo
+    const mas = ropa.some(b => parte.get(b.U) === 'bottom' && b.alto < alto) ? PASO : 0;
+    for (const x of list) x.U.sgInset.value = Math.min(INSET_MAX, x.up * INSET) + PASO * (x.alto != null ? alto - x.alto : x.up > 0 ? alto : 0) + (x.alto != null ? (parte.get(x.U) === 'bottom' ? mas : 0) : x.up > 0 ? mas : 0);
 """)
-cambia(V, "u.value = up < 0 ? 0 : Math.min(INSET_MAX, (up + 1) * INSET);", "u.value = (up < 0 ? 0 : Math.min(INSET_MAX, (up + 1) * INSET)) + PASO * alto;")
+cambia(V, "u.value = up < 0 ? 0 : Math.min(INSET_MAX, (up + 1) * INSET);", "u.value = (up < 0 ? 0 : Math.min(INSET_MAX, (up + 1) * INSET)) + PASO * alto + mas;")
+# con esa separación ya no hace falta quitar pedacitos de camisa o pantalón que parecen tapados: dejaba huecos junto a la solapa
+# y en la cintura, por donde se veía el interior del saco. En la piel, el calzado y lo demás sigue igual
+cambia(V, "    const pieces = [...v.slots.values()].filter(x => !x.hidden && x.layer).map(x => ({layer: x.layer,", "    const parte = k => (k === 'preview' ? (pv?.id ? itemOf(pv.id) : null) : slots.get(k.replace(/#hd$/, ''))?.item)?.part || '';\n    const pieces = [...v.slots].filter(([, x]) => !x.hidden && x.layer).map(([k, x]) => ({ropa: /^(top|bottom)$/.test(parte(k)), layer: x.layer,")
+cambia(V, "      if (!outers.length) { put(it.m, null); continue; }", "      if (!outers.length || it.self?.ropa) { put(it.m, null); continue; }")
+# la camisa le quitaba al pantalón una franja más abajo de donde ella termina y quedaba un hueco: ahora solo se oculta lo que
+# de verdad queda arriba de la orilla de la prenda (medida alrededor del cuerpo, sin contar las mangas)
+cambia(V, "if (view?.base) { view.cull(false); layering(); coverSoon(); }", "if (view?.base) { for (const [k, s] of view.slots) s.parte = (k === 'preview' ? (pv?.id ? itemOf(pv.id) : null) : slots.get(k.replace(/#hd$/, ''))?.item)?.part || ''; view.cull(false); layering(); coverSoon(); }")
+cambia('ui/viewer3d.js', "        const r = reg ? i => Math.round(reg.getX(i) * 255) : () => 0;", """        const r = reg ? i => Math.round(reg.getX(i) * 255) : () => 0;
+        const encima = own.parte === 'bottom' && masks.length ? owners.filter(x => x !== own && x.root && (x.hides || []).some(h => Array.isArray(h) && h[0] === layer)) : [];
+        const orillas = encima.length && encima.every(x => x.parte === 'top') ? encima.map(x => orillaDe(x.root)) : null;
+        const pos = orillas && g.getAttribute('position'), me = o.matrixWorld.elements;
+        const bajo = i => {
+          const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), X = me[0] * x + me[4] * y + me[8] * z + me[12], Y = me[1] * x + me[5] * y + me[9] * z + me[13], Z = me[2] * x + me[6] * y + me[10] * z + me[14];
+          return orillas.every(q => Y < q[giroDe(X, Z)]);
+        };""")
+cambia('ui/viewer3d.js', "if (masks.length && hide[r(a)] && hide[r(b)] && hide[r(c)]) {", "if (masks.length && hide[r(a)] && hide[r(b)] && hide[r(c)] && !(orillas && (bajo(a) || bajo(b) || bajo(c)))) {")
+cambia('ui/viewer3d.js', "function maskBits(mask) {", """const GIROS = 36;
+const giroDe = (x, z) => Math.min(GIROS - 1, Math.floor((Math.atan2(x, z) / Math.PI + 1) / 2 * GIROS));
+// la orilla de abajo de una prenda, por cada gajo alrededor del cuerpo; donde no hay tela, no tapa nada
+function orillaDe(root) {
+  const q = new Float32Array(GIROS).fill(Infinity);
+  root.updateMatrixWorld(true);
+  for (const o of meshesOf(root)) {
+    const p = o.geometry?.getAttribute('position'), e = o.matrixWorld.elements;
+    if (!p) continue;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), X = e[0] * x + e[4] * y + e[8] * z + e[12], Z = e[2] * x + e[6] * y + e[10] * z + e[14];
+      if (Math.abs(X) > 0.24) continue;
+      const k = giroDe(X, Z), Y = e[1] * x + e[5] * y + e[9] * z + e[13];
+      if (Y < q[k]) q[k] = Y;
+    }
+  }
+  return q;
+}
+function maskBits(mask) {""")
 # autos: las lámparas del estudio dejaban blancas las caras planas (el estribo del Schafter); el brillo del barniz lleva tope
 cambia('ui/viewer3d.js', "          p.userData.sgPaint = true;\n", """          p.userData.sgPaint = true;
           p.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
