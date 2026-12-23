@@ -32,10 +32,21 @@
     {id: 'l-punta', foto: 'e89c5f5f', t: 'Pointed Toe Court Shoes', es: 'Zapatos de salón de punta afilada', c: 'Charol negro (Black Patent Leather)', d: 'Callus, en Ocean Beach.', p: '$1,310; los rosa claro (Light Pink Leather), $610',
       f: 'Para el look de Kaoru. Cualquier color sirve: los rosa claro son los más baratos.'},
   ].map(x => ({...x, q: 'Lucia'}));
+  // peinados cuyo broche no se puede colocar en el visor 3D: hacen falta capturas del juego (los ejemplos vienen en el zip de modelos)
+  const BROCHES = [
+    {id: 'b-pinned', foto: 'dd5b5249', t: 'High Pinned Bun & Wavy Framing', d: 'Onyx Salon, en Decor District.', p: '$85'},
+    {id: 'b-pin', foto: 'f83d3604', t: 'Straight Side Ponytail & Pin', d: 'A Better You, en Belville.', p: '$77'},
+    {id: 'b-negro', foto: 'df486839', t: 'Wavy Side Part & Black Pin', d: 'Salon Pérez, en Little Cuba.', p: '$76'},
+    {id: 'b-dorado', foto: 'd5dc5561', t: 'Wavy Side Part & Gold Pin', d: 'Oomph!, en Washington Beach.', p: '$95'},
+    {id: 'b-mymy', foto: '254bc70b', t: 'High Bun & MyMy Clip', d: 'Se desbloquea escaneando con WAiNK una revista en una mansión de Coconut Cove Court, al oeste de Capri: piso de arriba, junto a la ventana. Después se compra en la peluquería.', p: '$78'},
+    {id: 'b-flor', foto: '27cb6724', t: 'Floral Bun & Wavy Framing', d: 'Se desbloquea escaneando con WAiNK una revista en Studio In House, al sur de Decor District: taller junto al mural del caballo, en el piso, detrás de una moto. Después se compra en la peluquería.', p: '$95'},
+    {id: 'b-clasped', foto: '4c3b26b0', t: 'Clasped Bun & Wavy Bangs', d: 'No lo encontré en ninguna guía. Si no te sale en las peluquerías, sáltalo.'},
+    {id: 'b-clip', foto: 'e69792b9', t: 'Straight Side Ponytail & Clip', d: 'No lo encontré en ninguna guía. Si no te sale en las peluquerías, sáltalo.'},
+  ].map(x => ({...x, q: 'Foto de Lucia'}));
   const PASOS = [
     {id: 'puesto', t: 'Ponle todo a Jason'}, {id: 'atuendo', t: 'Guárdalo como atuendo en su clóset'}, {id: 'l-puesto', t: 'Ponle todo a Lucia y guárdalo como atuendo en su clóset'}, {id: 'guardado', t: 'Haz un guardado manual'},
     {id: 'bajada', t: 'Cierra GTA VI, baja esa partida con la app y ábrela'}, {id: 'laptop', t: 'Manda la copia a la laptop y avisa a Claude'}];
-  const KEY = 'taller-por-confirmar', TODO = [...COSAS, ...LUCIA, ...PASOS];
+  const KEY = 'taller-por-confirmar', TODO = [...COSAS, ...LUCIA, ...BROCHES, ...PASOS];
   let hecho;
   try { hecho = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { hecho = new Set(); }
   const NOTAS = 'taller-por-confirmar-notas', GENERAL = {id: 'general', t: 'Otro comentario'};
@@ -69,6 +80,11 @@
     <p class="mp-aviso">Hazlo antes de usar los looks listos de la app, para que la partida traiga solo lo que escribe el juego.</p>
     ${[['Jason', COSAS], ['Lucia', LUCIA]].map(([q, L]) => `<section><h3>Qué comprar para ${q}</h3><ul class="mp-lista">${L.map(x => `<li class="pc">${casilla(x)}${x.foto ? `<img class="pc-foto" data-pc-foto="${x.q.toLowerCase()}/${x.foto}" alt="" hidden>` : ''}
       <p><b>En español:</b> ${x.es}</p><p><b>Color:</b> ${x.c}</p><p><b>Dónde:</b> ${x.d}</p>${x.p ? `<p><b>Precio:</b> ${x.p}</p>` : ''}<p>${x.f}</p>${nota(x)}</li>`).join('')}</ul></section>`).join('')}
+    <section><h3>Fotos de peinados de Lucia</h3>
+      <p>A estos 8 les falta el broche en el visor 3D. Con capturas del juego Claude puede ver dónde va. Son opcionales: con uno ya ayudas.</p>
+      <ul class="pc-como"><li>Toma 4 capturas como las del ejemplo: de frente, de cada lado y por atrás.</li><li>Acerca la cámara hasta que la cabeza llene casi toda la imagen, con buena luz y sin sombrero.</li><li>Toma una más, bien de cerca, del broche. En el ejemplo no sale porque es justo lo que falta.</li><li>Pásale las capturas a Claude en el chat. El botón de abajo solo manda texto.</li></ul>
+      <ul class="mp-lista">${BROCHES.map(x => `<li class="pc">${casilla(x)}<img class="pc-guia" data-pc-foto="guia/${x.foto}" alt="Ejemplo de las cuatro tomas: de frente, lado izquierdo, lado derecho y por atrás" hidden>
+      <p><b>Dónde:</b> ${x.d}</p>${x.p ? `<p><b>Precio:</b> ${x.p}</p>` : ''}${nota(x)}</li>`).join('')}</ul></section>
     <section><h3>Después</h3><ul class="mp-lista">${PASOS.map(x => `<li>${casilla(x)}</li>`).join('')}</ul>${nota(GENERAL)}</section>
     <p class="pc-falta" data-pc-aviso hidden></p><button type="button" class="mp-b mp-1" data-pc-manda>Mandar a mi laptop</button><p class="mp-aviso" role="status" data-pc-estado hidden></p>
     <p class="mp-pie">Los lugares y precios vienen de guías de internet y no todas coinciden. Si algo no está ahí, anota dónde lo encontraste.</p>

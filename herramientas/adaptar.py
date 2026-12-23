@@ -162,6 +162,18 @@ cambia('ui/viewer3d.js', "      if (y && Array.isArray(y.r) && y.r.length === 4)
 # una pieza que se quita mientras se calcula qué tapa a qué ya no saca el aviso de error del editor
 cambia(V, "      const g = it.m.geometry, key = `", "      if ([it.m, ...outers].some(m => !m.geometry?.getAttribute('position'))) { put(it.m, null); continue; }\n      const g = it.m.geometry, key = `")
 # los nombres de las prendas en español también en la ventana Escribir
+# peinados que traen diadema o paliacate: el visor acomodaba solo los mechones con la postura; el adorno va con la cabeza igual que el pelo
+cambia('ui/wardrobe/viewer.js', "      if (strands) r.traverse(o => { if (o.userData?.sgHair", """      if (strands) r.traverse(o => {
+        if (!o.isMesh || o.userData?.sgHair) return;
+        const m0 = o.userData.sgHome || (o.userData.sgHome = o.matrix.clone()), x = home.clone(), up = [];
+        for (let p = o.parent; p && p !== r; p = p.parent) up.unshift(p.matrix);
+        for (const y of up) x.multiply(y);
+        o.matrix.copy(m0);
+        if (stance.follow) o.matrix.premultiply(x.clone().invert().multiply(stance.follow).multiply(x));
+        o.matrix.decompose(o.position, o.quaternion, o.scale);
+        o.updateMatrixWorld(true);
+      });
+      if (strands) r.traverse(o => { if (o.userData?.sgHair""")
 # "Modificar en 3D": el atuendo elegido entra antes de vestir al personaje; si no, primero salía (y se descargaba) el de la vez anterior
 cambia('ui/wardrobe/index.js', 'async function openEdit(ctx) {', 'async function openEdit(ctx, antes) {')
 cambia('ui/wardrobe/index.js', 'if (ctx.store.get().who !== e.who) await setWho(ctx, e.who);', 'if (antes) ctx.store.set({who: e.who}); else if (ctx.store.get().who !== e.who) await setWho(ctx, e.who);')

@@ -65,6 +65,8 @@
 .guia-abre { inline-size: 100%; margin-block: .8rem 0; border-color: #5ce1d6; background: #15132f; color: #5ce1d6; } .mp-caja > .guia-abre { margin: 0; }
 .en-practica .solo-normal, body:not(.en-practica) .solo-practica { display: none; }
 .pc-foto{width:120px;height:120px;border-radius:12px;background:#5d5d72;margin:.5rem 0}.pc-foto[hidden]{display:none}
+.pc-guia{inline-size:100%;max-inline-size:404px;block-size:auto;aspect-ratio:1;border-radius:12px;margin:.3rem 0}.pc-guia[hidden]{display:none}
+.pc-como{margin:.4rem 0 .8rem;padding-inline-start:1.2rem;display:grid;gap:.35rem;color:#cfcae6}
 /* editor 3D: la subcategoría elegida salía con letra oscura sobre fondo oscuro */
 .wdx .wdx-br-subs .wdx-br-chip.wdx-is-on, .wdx .wdx-br-subs .wdx-br-chip.wdx-is-on:hover:not(:disabled) { background: var(--sg-text-1); }
 /* Compartir: el enlace abre la demo de la página oficial de Save Garage, no esta app */
