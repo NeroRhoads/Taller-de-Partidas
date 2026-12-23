@@ -38,6 +38,11 @@ cambia('ui/wardrobe/index.js', 'layoutFor(window.innerWidth || 1280)', 'layoutFo
 cambia('ui/wardrobe/index.js', 'setLayout(ctx, window.innerWidth);', 'setLayout(ctx, document.documentElement.clientWidth || window.innerWidth);')
 # calidad 3D Normal de inicio también en teléfonos (con 4 GB o menos, o si la vista se cae, sigue bajando sola a Simple)
 cambia('ui/quality3d.js', "return typeof e.matchMedia === 'function' && e.matchMedia('(max-width: 720px), (pointer: coarse)').matches;", 'return false;')
+# el pelo: la respiración empieza apagada, porque mientras se mueve el visor nunca hace la pasada fina que suaviza los mechones
+# (el botón sigue ahí para encenderla); más pasadas en el teléfono, y brillo también en el pelo negro, que se veía plano
+cambia('ui/wardrobe/viewer.js', 'get on() { return this.pick ?? !view?.software; }', 'get on() { return this.pick ?? false; }')
+cambia('ui/wardrobe/viewer.js', 'return phone() ? 12 :', 'return phone() ? 24 :')
+cambia('ui/wardrobe/viewer-hair.js', 'vec3(0.022) * s1 + col * vec3(0.5, 0.4, 0.3) * s2', 'vec3(0.05) * s1 + (col * vec3(0.5, 0.4, 0.3) + vec3(0.012, 0.01, 0.009)) * s2')
 # lo que esta versión no usa: Xbox, VODKA, GarlicSaves, vincular y la Transferencia de datos. Todas las secciones de edición siguen
 cambia('ui/app.js', '  function viewConnect() {\n', '''  function viewConnect() {
     return `<section class="taller-inicio" data-no-i18n><h1>Abre una partida</h1>
