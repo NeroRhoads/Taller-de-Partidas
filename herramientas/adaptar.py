@@ -210,6 +210,27 @@ cambia('ui/viewer3d.js', "      if (y && Array.isArray(y.r) && y.r.length === 4)
 """)
 # una pieza que se quita mientras se calcula qué tapa a qué ya no saca el aviso de error del editor
 cambia(V, "      const g = it.m.geometry, key = `", "      if ([it.m, ...outers].some(m => !m.geometry?.getAttribute('position'))) { put(it.m, null); continue; }\n      const g = it.m.geometry, key = `")
+# ropa sobre ropa: el visor manda cada prenda 6 mm detrás de la que la tapa, y no alcanza: la blusa de Kaoru asomaba por la manga
+# del saco. Cuando una prenda de arriba tapa a otra, todo lo que va debajo (también pantalón, ropa interior y piel, que no
+# tienen relación escrita con ella) se va otros 12 mm atrás por nivel; así entre esas capas nada cambia
+cambia(V, "    for (const x of list) x.U.sgInset.value = Math.min(INSET_MAX, x.up * INSET);\n", """    const parte = new Map();
+    for (const [k, s] of v.slots) parte.set(s.root.userData.sgU, (k === 'preview' ? (pv?.id ? itemOf(pv.id) : null) : slots.get(k.replace(/#hd$/, ''))?.item)?.part || '');
+    const ropa = list.filter(x => /^(top|bottom)$/.test(parte.get(x.U)));
+    for (const x of ropa) x.alto = 0;
+    for (let n = 0; n < ropa.length; n++) for (const a of ropa) for (const b of ropa) if (a !== b && parte.get(a.U) === 'top' && covers(a, b.layer) && !covers(b, a.layer)) a.alto = Math.min(3, Math.max(a.alto, b.alto + 1));
+    const alto = Math.max(0, ...ropa.map(x => x.alto)), PASO = 0.012;
+    for (const x of list) x.U.sgInset.value = Math.min(INSET_MAX, x.up * INSET) + PASO * (x.alto != null ? alto - x.alto : x.up > 0 ? alto : 0);
+""")
+cambia(V, "u.value = up < 0 ? 0 : Math.min(INSET_MAX, (up + 1) * INSET);", "u.value = (up < 0 ? 0 : Math.min(INSET_MAX, (up + 1) * INSET)) + PASO * alto;")
+# autos: las lámparas del estudio dejaban blancas las caras planas (el estribo del Schafter); el brillo del barniz lleva tope
+cambia('ui/viewer3d.js', "          p.userData.sgPaint = true;\n", """          p.userData.sgPaint = true;
+          p.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#ifdef USE_CLEARCOAT
+  clearcoatSpecularDirect = min( clearcoatSpecularDirect, vec3( 0.18 ) );
+  clearcoatSpecularIndirect = min( clearcoatSpecularIndirect, vec3( 0.18 ) );
+#endif`); };
+          p.customProgramCacheKey = () => 'barniz-tope';
+""")
 # los nombres de las prendas en español también en la ventana Escribir
 # peinados que traen diadema o paliacate: el visor acomodaba solo los mechones con la postura; el adorno va con la cabeza igual que el pelo
 cambia('ui/wardrobe/viewer.js', "      if (strands) r.traverse(o => { if (o.userData?.sgHair", """      if (strands) r.traverse(o => {
