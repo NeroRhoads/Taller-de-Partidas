@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<title>Guía del Taller de Partidas</title>
+<meta name="claude:search" content="Guía paso a paso para usar la app Taller de Partidas: editar una partida y subirla a la consola, o solo mandar una copia sin editar. Cada paso se puede marcar. Tiene portada ilustrada de atardecer costero con palmeras, sol y ciudad. También: manual, instructivo, lista de pasos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=Outfit:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--noche:#21103a;--panel:#321a50;--rosa:#ff5d8f;--sol:#ffc75f;--mar:#5ce1d6;--ink:#fff4ec;--suave:#dcc6e2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--noche);color:var(--ink);font:17px/1.5 Outfit,'Onest SG',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Righteous,'Archivo SG',Outfit,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,64px)}h2{font-size:clamp(29px,5vw,42px)}
+header{position:relative;background:#ff8a6b}
+header svg{display:block;width:100%;height:clamp(430px,68vh,620px)}
+header div{position:absolute;inset:0 0 auto;padding:clamp(28px,6vw,60px) max(5vw,18px);text-align:center;color:#2a0d3f}
+header p{margin:10px auto 0;font-weight:600;font-size:18px;max-width:30em}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1000px;margin:-34px auto 0;padding:0 max(3vw,16px);position:relative}
+nav a{display:grid;place-items:center;text-align:center;min-height:68px;padding:10px;border-radius:16px;font-weight:700;line-height:1.2;color:#2a0d3f;text-decoration:none;background:var(--sol)}
+nav a+a{background:var(--mar)}
+section{padding:clamp(40px,6vw,72px) max(5vw,18px)}
+section>*{max-width:1000px;margin-inline:auto}
+section>p{color:var(--suave);margin-block:12px 22px}
+#mandar{background:#0f4a5c}#mandar>p{color:#c9eeee}#mandar{--panel:#176173;--c:var(--mar)}
+#editar{--c:var(--sol)}
+#mal{background:#c92f63}#mal>p,#mal li{color:#fff}
+.g{display:grid;gap:12px;margin-bottom:14px;padding:18px;border-radius:18px;background:var(--panel)}
+.g h3{margin:0;font-size:20px;color:var(--c)}
+.g label{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;min-height:44px;padding-block:7px;cursor:pointer}
+input{appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--c);border-radius:50%;display:grid;place-items:center;cursor:pointer}
+input:checked{background:var(--c)}input:checked::after{content:"";width:7px;height:13px;margin-top:-3px;border:solid #21103a;border-width:0 3px 3px 0;rotate:45deg}
+input:checked+span{color:var(--suave);text-decoration:line-through;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button{font:700 16px Outfit,'Onest SG',sans-serif;min-height:46px;padding:0 20px;border-radius:23px;border:2px solid var(--c);color:var(--ink);background:none;cursor:pointer}
+#mal ol,.antes{padding-left:1.3em;font-size:18px}#mal li,.antes li{margin-bottom:9px}
+.p{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:22px}
+.p div{padding:20px;border-radius:18px;background:var(--mar);color:#123139}.p div:nth-child(2){background:var(--sol);color:#38210a}.p div:nth-child(3){background:var(--panel);color:var(--ink)}
+.p h3{margin:0 0 8px;font-size:21px}.p ul{margin:0;padding-left:1.1em}
+footer{padding:26px max(5vw,18px);text-align:center;font-size:14px;color:var(--suave);background:#180a2c}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header>
+<svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#ffc56b"/><stop offset=".5" stop-color="#ff8a6b"/><stop offset="1" stop-color="#f4508a"/></linearGradient>
+<linearGradient id="astro" x2="0" y2="1"><stop stop-color="#fff3b8"/><stop offset="1" stop-color="#ffb04f"/></linearGradient>
+<linearGradient id="agua" x2="0" y2="1"><stop stop-color="#d8447f"/><stop offset="1" stop-color="#21103a"/></linearGradient>
+<path id="h" d="M0 0C32-42 92-44 134 8C112-8 96-9 88-7L92 8L72-8L70 8L52-9L46 5L34-8C20-8 8-5 0 0Z"/>
+<g id="palma"><path d="M-9 330C-2 210-16 110-3 0L7 0C2 110 18 210 15 330Z"/><use href="#h"/><use href="#h" transform="rotate(38)"/><use href="#h" transform="rotate(-36)"/><use href="#h" transform="scale(-1 1)"/><use href="#h" transform="scale(-1 1) rotate(38)"/><use href="#h" transform="scale(-1 1) rotate(-36)"/><circle cx="-5" cy="7" r="8"/><circle cx="9" cy="8" r="8"/></g>
+</defs>
+<path fill="url(#cielo)" d="M0 0H1200V470H0Z"/>
+<circle cx="600" cy="372" r="138" fill="url(#astro)"/>
+<g fill="#ffd9a0" opacity=".75"><path d="M330 268q26-26 58-10q34-24 62 10z"/><path d="M770 300q30-28 62-8q32-18 56 8z"/></g>
+<path fill="#c23d83" d="M0 470V400h70v-34h54v50h46v-78h40v-22h14v22h26v92h60v-52h64v40h50v-86l34-22v108h70v-34h60v34h84v-58h52v58h54v-96h48v-20h12v20h22v70h60v-44h66v62h50v-90h58v64h60v-38h56v84z"/>
+<path fill="#8a2a78" d="M0 470v-44h110v-26h80v36h130v-24h74v30h412v-34h88v24h120v-34h86v28h100v44z"/>
+<g fill="#ffd27a"><path d="M86 380h8v8h-8zM102 396h8v8h-8zM184 352h8v8h-8zM206 372h8v8h-8zM184 394h8v8h-8zM824 372h8v8h-8zM846 392h8v8h-8zM1004 366h8v8h-8zM1030 386h8v8h-8zM926 414h8v8h-8zM328 400h8v8h-8z"/></g>
+<path fill="url(#agua)" d="M0 470H1200V620H0Z"/>
+<g fill="#ffc56b"><rect x="480" y="482" width="240" height="7" rx="3"/><rect x="516" y="502" width="178" height="6" rx="3"/><rect x="498" y="522" width="150" height="6" rx="3"/><rect x="556" y="542" width="120" height="5" rx="2"/></g>
+<g transform="translate(618 506)"><path fill="#fff4ec" d="M0 18H142C134 36 122 42 104 42H22C10 42 4 32 0 18Z"/><path fill="#5ce1d6" d="M4 28H137l-4 6H8z"/><path fill="#fff4ec" d="M34 18L50-2H92L106 18Z"/><path fill="#5b2a72" d="M52 4H68V14H44ZM74 4H89L96 14H74Z"/></g>
+<g fill="#3a1450"><use href="#palma" transform="translate(300 330) scale(.72)"/><use href="#palma" transform="translate(918 342) rotate(3) scale(.66)"/></g>
+<g fill="#21103a"><use href="#palma" transform="translate(395 282) rotate(-4) scale(1.02)"/><use href="#palma" transform="translate(822 296) rotate(5) scale(.98)"/><use href="#palma" transform="translate(130 250) scale(1.2)"/><use href="#palma" transform="translate(1085 250) rotate(3) scale(1.2)"/><path d="M0 566Q180 536 400 572T780 578T1200 556V620H0Z"/></g>
+</svg>
+<div><h1>Taller de Partidas</h1><p>Tu guía para editar la partida o solo mandar una copia</p></div>
+</header>
+<nav><a href="#editar">Editar una partida</a><a href="#mandar">Mandarla sin editar</a></nav>
+<section><h2>Antes de empezar</h2><ul class="antes"><li>Teléfono y PS5 en el mismo Wi-Fi. Para mandar copias, también la laptop.</li><li>PS5 con el jailbreak activo.</li><li>La versión más reciente de la app, instalada encima de la anterior, sin desinstalar.</li></ul></section>
+<section id="editar"><h2>Editar una partida</h2><p>Haz un solo cambio a la vez cuando pruebes algo nuevo. Toca cada paso para marcarlo.</p><div data-l="editar"></div><button id="r-editar">Empezar de nuevo</button></section>
+<section id="mandar"><h2>Mandarla sin editar</h2><p>Tu partida en la consola no cambia: solo se baja una copia. Para la búsqueda de Jason, no uses antes el look listo del traje negro.</p><div data-l="mandar"></div><button id="r-mandar">Empezar de nuevo</button></section>
+<section id="mal"><h2>Si algo sale mal</h2><ol><li><b>No guardes en el juego.</b> Ciérralo.</li><li>En la app, abre <b>Mi PS5</b> y luego <b>Respaldos en este teléfono</b>.</li><li>Restaura la copia más reciente: es la de justo antes de subir.</li></ol></section>
+<section><h2>Qué está probado</h2><div class="p"><div><h3>En la PS5 y el teléfono</h3><ul><li>Bajar, editar y subir</li><li>Dinero</li><li>Atuendos de Lucia</li><li>Conexión con la laptop</li></ul></div><div><h3>Solo en la laptop</h3><ul><li>Look listo de Jason, peinado y barba</li><li>Restaurar un respaldo</li><li>Envío de copias y comentarios</li></ul></div><div><h3>Sin probar</h3><ul><li>Autos</li><li>Armas</li><li>Misiones</li><li>Mundo</li></ul></div></div></section>
+<footer>Actualizada el 22 de diciembre de 2026. Ilustración original. Guía personal, sin relación con Rockstar Games.</footer>
+<script>{
+const L={editar:[
+['En el juego',['Haz un <b>guardado manual</b>.','Cierra GTA VI.']],
+['En la PS5',['Abre <b>PS5 Web File Manager</b>.','Manda el <b>asistente de GarlicTransfer</b>.']],
+['En la app',['En <b>Mi PS5</b>, toca <b>Revisar mi PS5</b>. Con las tres palomitas, toca <b>Continuar</b>.','Toca <b>Buscar mis partidas</b> y abre el guardado manual. El respaldo se guarda solo.','Haz tus cambios. En atuendos: <b>Escribir</b> y luego <b>Añadir a mis cambios</b>.','Toca <b>Guardar los cambios en esta partida</b>.','Con GTA VI cerrado, vuelve a <b>Mi PS5</b>, marca la casilla y toca <b>Subir a mi PS5</b>.','Espera el <b>mensaje verde</b>.']],
+['De vuelta en el juego',['Carga ese guardado manual y revisa los cambios <b>antes de volver a guardar</b>.','Si todo está bien, toca <b>Cerrar esta partida</b> en la app.']]],
+mandar:[
+['En el juego, con Jason',['En la app, abre <b>Buscar en el juego</b>. Marca y comenta lo que encuentres.','Ponle todo a Jason y guárdalo como atuendo en su clóset.','Haz un <b>guardado manual</b> y cierra GTA VI.']],
+['En la PS5',['Abre <b>PS5 Web File Manager</b>.','Manda el <b>asistente de GarlicTransfer</b>.']],
+['En la app',['En <b>Mi PS5</b>, toca <b>Revisar mi PS5</b> y luego <b>Continuar</b>.','Toca <b>Buscar mis partidas</b> y abre el guardado nuevo. Revisa fecha y hora.','Cuando termine de abrir, no cambies nada y <b>no toques Subir a mi PS5</b>.','En <b>Mi PS5</b>, toca <b>Cerrar esta partida</b>. Ya puedes apagar la PS5 o seguir jugando.']],
+['Con la laptop, ahora o después',['Abre <b>Recibir partidas.bat</b> y deja la app abierta.','Espera a que <b>Copias a mi laptop</b> diga <b>al día</b>, o toca <b>Mandar ahora</b>.','Abre <b>Buscar en el juego</b>, sin partida abierta, y toca <b>Mandar a mi laptop</b> para enviar tus comentarios.','Avísale a Claude en la sesión de la laptop.']]]};
+let m={};try{m=JSON.parse(localStorage.getItem('guia-taller'))||{}}catch{}
+const guarda=()=>{try{localStorage.setItem('guia-taller',JSON.stringify(m))}catch{}};
+for(const k in L){let n=0;document.querySelector(`[data-l=${k}]`).innerHTML=L[k].map(([t,p])=>`<div class="g"><h3>${t}</h3>${p.map(x=>{const id=k+'-'+ ++n;return`<label><input type="checkbox" id="${id}"${m[id]?' checked':''}><span>${x}</span></label>`}).join('')}</div>`).join('');
+document.getElementById('r-'+k).onclick=()=>{document.querySelectorAll(`[data-l=${k}] input`).forEach(e=>{e.checked=false;delete m[e.id]});guarda();document.getElementById(k).scrollIntoView()}}
+document.addEventListener('change',e=>{m[e.target.id]=e.target.checked;guarda()});
+}</script></body></html>

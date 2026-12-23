@@ -60,3 +60,6 @@
 .pc-nota { display: grid; gap: .3rem; color: #cfcae6; font-size: .9rem; } .pc-nota textarea { inline-size: 100%; box-sizing: border-box; padding: .6rem .7rem; border: 1px solid #5a5296; border-radius: 10px; background: #0c0a1f; color: #f6f1ea; font: inherit; font-size: 1rem; resize: vertical; field-sizing: content; min-block-size: 4rem; }
 .mp textarea:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; } .mp [hidden] { display: none; }
 .pc-falta { display: block; color: #ffd166 !important; font-weight: 700; } .pc-abre .pc-falta { font-size: .85rem; }
+.guia { inline-size: 100vw; max-inline-size: 100vw; block-size: 100dvh; max-block-size: 100dvh; margin: 0; padding: 0; border: 0; background: #21103a; overflow-x: clip; overflow-y: auto; }
+.guia > .mp-x { position: sticky; inset-block-start: 10px; z-index: 2; display: block; inline-size: 46px; block-size: 46px; margin: 10px 10px -56px auto; border: 0; border-radius: 50%; background: #21103a; color: #fff4ec; font-size: 1.1rem; }
+.guia-abre { inline-size: 100%; margin-block: .8rem 0; border-color: #5ce1d6; background: #15132f; color: #5ce1d6; } .mp-caja > .guia-abre { margin: 0; }

@@ -3,7 +3,9 @@
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage) - GNU GPL v3 con los términos de su NOTICE.
 Cada cambio busca un texto exacto y se detiene si no lo encuentra, para no empaquetar algo a medias si Save Garage cambia.
 """
+import json
 import pathlib
+import re
 import shutil
 import sys
 
@@ -48,7 +50,7 @@ cambia('ui/wardrobe/viewer-hair.js', 'vec3(0.022) * s1 + col * vec3(0.5, 0.4, 0.
 cambia('ui/app.js', '  function viewConnect() {\n', '''  function viewConnect() {
     return `<section class="taller-inicio" data-no-i18n><h1>Abre una partida</h1>
         <p>Baja una de tu PS5, sigue con una que ya tengas en el teléfono o abre un archivo.</p>
-        <button type="button" class="mp-b mp-1" data-mp-abrir>Elegir partida</button>${window.TallerBuscar?.boton() || ''}</section>`;
+        <button type="button" class="mp-b mp-1" data-mp-abrir>Elegir partida</button>${window.TallerGuia?.boton() || ''}${window.TallerBuscar?.boton() || ''}</section>`;
 ''')
 cambia('ui/app.js', '${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)}',
        '<section class="taller-inicio" data-no-i18n><h2 class="h3">Cuando termines</h2><p>Guarda tus cambios y luego súbela a tu PS5 o guarda una copia.</p><button type="button" class="mp-b mp-1" data-mp-abrir>Subir, guardar copia o cerrar</button></section>')
@@ -84,13 +86,22 @@ cambia('ui/index.html', '<title>Save Garage</title>', '<title>Taller de Partidas
 cambia('ui/index.html', '<img src="art/wordmark.svg" alt="Save Garage" width="182" height="30">',
        '<img src="taller-logo.svg" alt="Taller de Partidas" width="214" height="30">')
 cambia('ui/index.html', '  <script defer src="i18n.js"></script>',
-       '  <link rel="stylesheet" href="taller.css">\n  <script defer src="i18n.js"></script>\n  <script defer src="taller.js"></script>\n  <script defer src="looks-listos.js"></script>\n  <script defer src="por-confirmar.js"></script>\n  <script defer src="mi-ps5.js"></script>')
+       '  <link rel="stylesheet" href="taller.css">\n  <script defer src="i18n.js"></script>\n  <script defer src="taller.js"></script>\n  <script defer src="looks-listos.js"></script>\n  <script defer src="guia.js"></script>\n  <script defer src="por-confirmar.js"></script>\n  <script defer src="mi-ps5.js"></script>')
 cambia('ui/index.html', '  <footer class="foot">\n', '''  <footer class="foot">
     <p class="credit" data-no-i18n><strong>Taller de Partidas es una versión modificada de Save Garage, no la oficial.</strong> NotHGM no la hace, no la revisa ni le da soporte.<br>
     <a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</a></p>
 ''')
 for f in ('taller.css', 'taller.js', 'mi-ps5.js', 'looks-listos.js', 'por-confirmar.js', 'taller-logo.svg'):
     shutil.copy2(AQUI / 'ui' / f, sal / 'ui' / f)
+# la guía: la misma página de guia/index.html, sin nada de internet, metida en ui/guia.js
+g = (AQUI / 'guia/index.html').read_text('utf-8')
+estilo = re.search(r'<style>(.*?)</style>', g, re.S)[1].replace(':root{', ':host{').replace('body{', '.cuerpo{')
+cuerpo, codigo = re.search(r'<body>(.*?)<script>(.*?)</script></body>', g, re.S).groups()
+js = (AQUI / 'ui/guia.js').read_text('utf-8')
+for a, b in (("/*GUIA_ESTILO*/''", json.dumps(estilo, ensure_ascii=False)), ("/*GUIA_CUERPO*/''", json.dumps(cuerpo, ensure_ascii=False)), ('/*GUIA_CODIGO*/', codigo)):
+    assert js.count(a) == 1, a
+    js = js.replace(a, b)
+(sal / 'ui/guia.js').write_text(js, 'utf-8')
 (sal / 'practica').mkdir()
 shutil.copy2(AQUI / 'practica/SARC0001', sal / 'practica/SARC0001')
 (sal / 'MODIFICADO.txt').write_text('''Taller de Partidas es una versión modificada de Save Garage, no la oficial.
