@@ -71,3 +71,9 @@
 .wdx .wdx-br-subs .wdx-br-chip.wdx-is-on, .wdx .wdx-br-subs .wdx-br-chip.wdx-is-on:hover:not(:disabled) { background: var(--sg-text-1); }
 /* Compartir: el enlace abre la demo de la página oficial de Save Garage, no esta app */
 .wdx [aria-labelledby="wdx-share-link-h"], [aria-labelledby="wdx-share-link-h"] { display: none; }
+/* Save Garage 1.67 rediseñó la barra: en el teléfono el menú de secciones vuelve a una sola fila que se desliza y el encabezado no se queda fijo */
+@media (max-width: 52rem) {
+  .mast { position: static; }
+  .edit-nav .sections { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+  .edit-nav .sections > * { flex: none; }
+}

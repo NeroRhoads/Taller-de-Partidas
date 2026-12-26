@@ -102,7 +102,7 @@ cambia('ui/app.js', '${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)
        '<section class="taller-inicio" data-no-i18n><h2 class="h3">Cuando termines</h2><p>Guarda tus cambios y luego súbela a tu PS5 o guarda una copia.</p><button type="button" class="mp-b mp-1" data-mp-abrir>Subir, guardar copia o cerrar</button></section>')
 cambia('ui/app.js', 'const direct = !xboxUI() && st.localEdit && !st.encrypted', 'const direct = false && st.localEdit && !st.encrypted')
 cambia('ui/app.js', "'Export the file, or prepare to send it to the PS5.'", "'Para subirla o guardar una copia, toca la barra de arriba.'")
-cambia('ui/app.js', '${supportNudge()}<section class="hub"', '<section class="hub"')
+cambia('ui/app.js', '${supportNudge()}${vipNudge()}<section class="hub"', '<section class="hub"')
 cambia('ui/app.js', '  const stepGuide = topic => guideUrl(topic) ?', '  const stepGuide = topic => false && guideUrl(topic) ?')
 cambia('ui/app.js', "{help: ['connect', 'not-listed']}]];", "{help: ['connect', 'not-listed']}]].filter(f => !f[2].view && !['send', 'connect'].includes(f[2].help?.[0]));")
 cambia('ui/app.js', '    const list = FIND.map(([t, w, k, go]) => ({t, w, k, go}));',
@@ -290,7 +290,7 @@ cambia('ui/wardrobe/index.js', '    const d = ctx.builder.diff(who), check = me.
     try { ctx.nombres = await ctx.data.names([...d.added, ...d.removed, ...d.changed.map(c => c.id), ...o.pieces.map(p => p.id)], who); } catch { ctx.nombres = null; }
     if (!dlg.open || current !== me) return;
     const check = me.ui.check[who]''')
-cambia('ui/index.html', '<title>Save Garage</title>', '<title>Taller de Partidas</title>')
+cambia('ui/index.html', '<title>Save Garage: GTA VI save editor for PS5 and Xbox</title>', '<title>Taller de Partidas</title>')
 cambia('ui/index.html', '<img src="art/wordmark.svg" alt="Save Garage" width="182" height="30">',
        '<img src="taller-logo.svg" alt="Taller de Partidas" width="214" height="30">')
 cambia('ui/index.html', '  <script defer src="i18n.js"></script>',

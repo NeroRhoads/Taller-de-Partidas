@@ -243,6 +243,7 @@ def start(raiz, datos, modelos='', practica=False):
         'SAVEGARAGE_HTTP': 'python',         # sin curl: HTTPS desde Python con los certificados de Android
         'SAVEGARAGE_NETIFS': '1',            # sin psutil: IPs del teléfono con getifaddrs()
         'SAVEGARAGE_NO_BROWSER': '1',
+        'SAVEGARAGE_VELOCITY': 'off',        # la partida nunca sale a un servicio de internet para descifrarse
     })
     os.environ.update(PUERTOS)
     for p in (os.path.join(raiz, 'vendor'), os.path.join(raiz, 'engine', 'workers'), os.path.join(raiz, 'engine')):

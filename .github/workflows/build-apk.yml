@@ -16,9 +16,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Versión de Save Garage que se empaqueta (1.63.1). Para actualizar, cambia este commit.
+  # Versión de Save Garage que se empaqueta (1.69.1). Para actualizar, cambia este commit.
   SG_REPO: https://github.com/NotHGM/save-garage.git
-  SG_COMMIT: bdf5ee11473de15ad15945500dda6b21f650323a
+  SG_COMMIT: 7bd60a4a7d355358bbd26c405b02e1c278445ad9
 
 jobs:
   build:
