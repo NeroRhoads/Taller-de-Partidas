@@ -318,3 +318,10 @@ Cambios: herramientas/adaptar.py y python/taller.py, python/consola.py y ui/mi-p
 Apoya al autor original: https://savegarage.dev/support
 ''', 'utf-8')
 print('listo:', sal)
+
+# textos que la traducción de Save Garage todavía deja en inglés; si un día los traduce, gana la suya
+p = sal / 'ui/i18n/es.json'
+es = json.loads(p.read_text('utf-8'))
+for k, v in json.loads((AQUI / 'herramientas/es-extra.json').read_text('utf-8')).items():
+    es.setdefault(k, v)
+p.write_text(json.dumps(es, ensure_ascii=False, separators=(',', ':')), 'utf-8')
