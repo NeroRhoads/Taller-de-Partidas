@@ -5,9 +5,10 @@
 // archivo y sus líneas en herramientas/adaptar.py, mi-ps5.js y taller.css.
 (() => {
   'use strict';
-  // los dos trajes negros, tal como van en looks-listos.js: el usuario los arma en el juego y los guarda en el clóset
+  // los looks que el usuario arma en el juego y guarda en el clóset, para compararlos con looks-listos.js. Kaoru lleva ahí otros
+  // tacones mientras no se sepa cómo guarda el juego los de punta (e89c5f5f)
   const TRAJES = [
-    {id: 'a-jason', q: 'Jason', t: 'Guardé el Traje negro de Jason', piezas: [
+    {id: 'a-jason', q: 'Jason', n: 'Traje negro de Jason', t: 'Guardé el Traje negro de Jason', piezas: [
       ['jason/7486532f', 'Saco', 'Single Breasted Blazer', 'Black'],
       ['jason/34cc5ba9', 'Camisa', 'Slim Fit Long Sleeve Shirt', 'Black Satin'],
       ['jason/f1c72ab8', 'Pantalón', 'Relaxed Pressed Crease Pants', 'Black'],
@@ -15,13 +16,27 @@
       ['hair/jason/4fdcecf8', 'Peinado', 'Wavy Center Part', 'Jet Black'],
       ['hair/jason/6bfbdc1a', 'Barba', 'Untrimmed Growth', 'Intense Jet Black']],
       f: 'Los zapatos son los de cuero, no los de charol ni los mocasines.'},
-    {id: 'a-lucia', q: 'Lucia', t: 'Guardé el Traje negro de Lucia', piezas: [
+    {id: 'a-lucia', q: 'Lucia', n: 'Traje negro de Lucia', t: 'Guardé el Traje negro de Lucia', piezas: [
       ['lucia/d2f83dff', 'Saco', 'Single Breasted Blazer', 'Black'],
       ['lucia/249d1f28', 'Blusa', 'Long Sleeve Satin Blouse', 'Black'],
       ['lucia/31605944', 'Pantalón', 'Split Flared Leggings', 'Black Leather'],
       ['lucia/fa01d66f', 'Tacones', 'Ankle Strap Stilettos', 'Black Leather'],
       ['hair/lucia/e5b081a3', 'Peinado', 'Straight Classic', 'Jet Black']],
       f: 'El peinado es de los normales: búscalo en cualquier peluquería, entre $62 y $69 según las guías.'},
+    {id: 'a-kiryu', q: 'Jason', n: 'Kiryu, para Jason', t: 'Guardé el look de Kiryu', piezas: [
+      ['jason/dd87277f', 'Saco', 'Single Breasted Blazer', 'Taupe', 'Nola, $569'],
+      ['jason/3b48e5a6', 'Camisa', 'Slim Fit Long Sleeve Shirt', 'Burgundy Satin', 'Nola, $279'],
+      ['jason/7e50cbdd', 'Pantalón', 'Relaxed Pressed Crease Pants', 'Taupe', 'Nola, $619'],
+      ['jason/7d927213', 'Zapatos', 'Horsebit Loafers', 'Brown & White Snakeskin'],
+      ['hair/jason/3cf07332', 'Peinado', 'Backswept Spiky', 'Jet Black', 'A Better You, en Belville, $45']],
+      f: 'Los mocasines ya los tienes. La ropa que falta está toda en Nola: Ocean Beach, Capri, Decor District y Peacock Bay. La barba no cambia.'},
+    {id: 'a-kaoru', q: 'Lucia', n: 'Kaoru, para Lucia', t: 'Guardé el look de Kaoru', piezas: [
+      ['lucia/d2f83dff', 'Saco', 'Single Breasted Blazer', 'Black'],
+      ['lucia/f92f9309', 'Blusa', 'Long Sleeve Satin Blouse', 'White'],
+      ['lucia/a86884d4', 'Pantalón', 'Wide Leg Dress Pants', 'Black Pinstripe'],
+      ['lucia/e89c5f5f', 'Zapatos', 'Pointed Toe Court Shoes', 'Black Patent Leather'],
+      ['hair/lucia/bf6ff707', 'Peinado', 'Sleek Bun', 'Intense Dark Brown']],
+      f: 'Ya tienes toda la ropa y el peinado. Los zapatos son los de charol, no los de encaje.'},
   ];
   // peinados cuyo broche no se puede colocar en el visor 3D: hacen falta capturas del juego (los ejemplos vienen en el zip de modelos)
   const BROCHES = [
@@ -33,7 +48,7 @@
     {id: 'b-clip', foto: 'e69792b9', t: 'Straight Side Ponytail & Clip', d: 'AU Courant, en Peacock Bay.', p: '$77'},
   ].map(x => ({...x, q: 'Foto de Lucia'}));
   const PASOS = [
-    {id: 'v17-guardado', t: 'Haz un guardado manual con los dos atuendos ya en el clóset'},
+    {id: 'v17-guardado', t: 'Haz un guardado manual con los atuendos ya en el clóset'},
     {id: 'v17-bajada', t: 'Cierra GTA VI, baja esa partida con la app y ábrela'}, {id: 'v17-laptop', t: 'Manda la copia a la laptop y avisa a Claude'}];
   const KEY = 'taller-por-confirmar', TODO = [...TRAJES, ...BROCHES, ...PASOS];
   let hecho;
@@ -67,8 +82,8 @@
   dlg.innerHTML = `<div class="mp-caja"><header><h2 id="pc-t">Buscar en el juego</h2><button type="button" class="mp-x" data-pc-cierra aria-label="Cerrar">✕</button></header>
     <p>Lo que queda por hacer dentro del juego. Marca lo que termines y comenta si algo no sale como dice aquí. Se guarda en este teléfono y solo se manda a tu laptop cuando tocas el botón de abajo.</p>
     <p class="mp-aviso">Todavía no uses los looks listos de la app: primero guarda estos atuendos en el juego y espera a que Claude te confirme.</p>
-    ${TRAJES.map(x => `<section><h3>Traje negro de ${x.q}</h3><p>Ponle todo esto y guárdalo como atuendo en su clóset.</p><div class="pc">
-      <ul class="pc-piezas">${x.piezas.map(([foto, que, t, color]) => `<li><img data-pc-foto="${foto}" alt="" hidden><span><b>${que}</b><strong>${t}</strong><span>${color}</span></span></li>`).join('')}</ul>
+    ${TRAJES.map(x => `<section><h3>${x.n}</h3><p>Ponle todo esto y guárdalo como atuendo en su clóset.</p><div class="pc">
+      <ul class="pc-piezas">${x.piezas.map(([foto, que, t, color, donde]) => `<li><img data-pc-foto="${foto}" alt="" hidden><span><b>${que}</b><strong>${t}</strong><span>${color}</span>${donde ? `<span>${donde}</span>` : ''}</span></li>`).join('')}</ul>
       <p>${x.f}</p><p>Las fotos del pelo muestran la forma, no el color.</p><p>El look va sin joyas. Si te gustan, déjaselas y coméntalo.</p>${casilla(x)}${nota(x)}</div></section>`).join('')}
     <section><h3>Fotos de peinados de Lucia</h3>
       <p>A estos ${BROCHES.length} les falta el broche en el visor 3D. Con capturas del juego Claude puede ver dónde va. Son opcionales: con uno ya ayudas.</p>
