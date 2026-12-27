@@ -77,3 +77,4 @@
   .edit-nav .sections { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
   .edit-nav .sections > * { flex: none; }
 }
+.pc-piezas{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}.pc-piezas li{display:flex;gap:.8rem;align-items:center}.pc-piezas img{inline-size:84px;block-size:84px;flex:none;border-radius:12px;background:#5d5d72}.pc-piezas img[hidden]{display:none}.pc-piezas li>span{display:grid;gap:.1rem;min-inline-size:0;color:#cfcae6}.pc-piezas strong{color:#f6f1ea}.pc-piezas b{font-size:.85rem;font-weight:600;color:#ffd166}

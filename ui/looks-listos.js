@@ -6,9 +6,9 @@
   'use strict';
   const LOOKS = [{
     id: 'traje-negro', who: 'jason', nombre: 'Traje negro', de: 'Jason',
-    trae: 'Saco, camisa de satén, pantalón y zapatos negros, con melena de raya en medio y barba corta, en negro azabache.',
-    prendas: [['9519b992', '44e21c90'], ['34cc5ba9', 'cb0c56d7'], ['efcfaed9', '44e21c90'], ['f2180bbe', '1e2f0834']],
-    pelo: {style: '4fdcecf8', colour: '09002d44', beard: '61eede34', beardColour: '4c110104'},
+    trae: 'Saco, camisa satinada, pantalón y zapatos de cuero negros, con melena de raya en medio y barba sin recortar, en negro azabache.',
+    prendas: [['7486532f', '44e21c90'], ['34cc5ba9', 'cb0c56d7'], ['f1c72ab8', '44e21c90'], ['46cefaec', '1e2f0834']],
+    pelo: {style: '4fdcecf8', colour: '09002d44', beard: '6bfbdc1a', beardColour: '4c110104'},
   }, {
     id: 'noche-burdeos-jason', who: 'jason', nombre: 'Noche burdeos', de: 'Jason', pelos: 'El peinado sí cambia',
     trae: 'Saco estampado dorado y negro, camisa satinada burdeos, pantalón satinado y zapatos de charol negros, y reloj de oro, con el pelo corto hacia atrás en castaño oscuro. Combina con el de Lucia.',
@@ -16,8 +16,8 @@
     pelo: {style: 'ae893a57', colour: 'ca00e972'},
   }, {
     id: 'kiryu', who: 'jason', nombre: 'Kiryu', de: 'Jason', pelos: 'El peinado sí cambia',
-    trae: 'Traje claro de saco y pantalón, camisa satinada burdeos y zapatos sin cordones de piel de serpiente blanca, con el pelo en puntas hacia atrás en negro azabache. Combina con el de Kaoru.',
-    prendas: [['dd87277f', '44e21c90'], ['3b48e5a6', 'cb0c56d7'], ['7e50cbdd', '44e21c90'], ['a4cc9ce1', '1e2f0834']],
+    trae: 'Traje claro de saco y pantalón, camisa satinada burdeos y mocasines con herraje de piel de serpiente blanca y café, con el pelo en puntas hacia atrás en negro azabache. Combina con el de Kaoru.',
+    prendas: [['dd87277f', '44e21c90'], ['3b48e5a6', 'cb0c56d7'], ['7e50cbdd', '44e21c90'], ['7d927213', '44e21c90']],
     pelo: {style: '3cf07332', colour: '09002d44'},
   }, {
     id: 'noche-burdeos', who: 'lucia', nombre: 'Noche burdeos', de: 'Lucia', pelos: 'El peinado sí cambia',
@@ -26,13 +26,13 @@
     pelo: {style: 'bf6ff707', colour: 'afa8b4c2'},
   }, {
     id: 'kaoru', who: 'lucia', nombre: 'Kaoru', de: 'Lucia', pelos: 'El peinado sí cambia',
-    trae: 'Blazer negro, blusa blanca satinada, pantalón de cuero acampanado y tacones negros, con un recogido pulido en castaño oscuro. Combina con el de Kiryu.',
-    prendas: [['d2f83dff', '44e21c90'], ['f92f9309', '44e21c90'], ['31605944', '44e21c90'], ['fa01d66f', '44e21c90']],
+    trae: 'Blazer negro, blusa blanca satinada, pantalón de vestir ancho a rayas finas y tacones negros, con un recogido pulido en castaño oscuro. Combina con el de Kiryu.',
+    prendas: [['d2f83dff', '44e21c90'], ['f92f9309', '05c36e72'], ['a86884d4', '0ca9532a'], ['fa01d66f', '44e21c90']],
     pelo: {style: 'bf6ff707', colour: 'afa8b4c2'},
   }, {
     id: 'traje-negro-lucia', who: 'lucia', nombre: 'Traje negro', de: 'Lucia', pelos: 'El peinado sí cambia',
     trae: 'Blazer negro, blusa satinada, pantalón de cuero acampanado y tacones, todo en negro, con melena lisa en negro azabache.',
-    prendas: [['d2f83dff', '44e21c90'], ['249d1f28', '44e21c90'], ['31605944', '44e21c90'], ['fa01d66f', '44e21c90']],
+    prendas: [['d2f83dff', '44e21c90'], ['249d1f28', '05c36e72'], ['31605944', '44e21c90'], ['fa01d66f', '44e21c90']],
     pelo: {style: 'e5b081a3', colour: '09002d44'},
   }];
   const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);

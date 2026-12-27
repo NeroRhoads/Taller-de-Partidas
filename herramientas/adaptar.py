@@ -111,6 +111,11 @@ cambia('ui/app.js', '    for (const [g, name, , , answers] of HELP)\n', "    for
 # el crédito que pide el NOTICE, también dentro de Créditos; sin la invitación al Discord de Save Garage, que no es de esta versión
 cambia('ui/app.js', """<p class="note">Come say hello in the Save Garage community: <a href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">${esc('Join our Discord')}</a></p>""",
        """<p data-no-i18n>Taller de Partidas es una versión modificada, no la oficial. NotHGM no la hace, no la revisa ni le da soporte.<br><a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener noreferrer">Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)</a></p>""")
+# formas de llevar prendas que el juego mismo escribió en la partida del usuario (PS5, 26/12/2026). La blusa blanca f92f9309 es la
+# negra 249d1f28 en otro color: mismo modelo, misma forma
+cambia('engine/outfiteditor.py', "(0xbe0ca13f, 0x44e21c90)}, 'lucia': set()}",
+       "(0xbe0ca13f, 0x44e21c90),\n                      (0x46cefaec, 0x1e2f0834), (0x7d927213, 0x44e21c90), (0x34cc5ba9, 0xcb0c56d7)},\n"
+       "            'lucia': {(0x249d1f28, 0x05c36e72), (0xf92f9309, 0x05c36e72), (0xa86884d4, 0x0ca9532a)}}")
 # looks listos (ui/looks-listos.js): atuendo, peinado y barba con un toque, por el mismo camino que el editor y la barbería
 cambia('ui/app.js', '  function wdSubTabs(s, gunsHere, sub) {\n', """  window.TallerLooks?.conecta({
     archivo: () => slotOf(S.slot)?.file || '', borrador: f => draftOf(f),
