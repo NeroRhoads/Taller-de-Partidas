@@ -21,8 +21,8 @@
       ['lucia/249d1f28', 'Blusa', 'Long Sleeve Satin Blouse', 'Black'],
       ['lucia/31605944', 'Pantalón', 'Split Flared Leggings', 'Black Leather'],
       ['lucia/fa01d66f', 'Tacones', 'Ankle Strap Stilettos', 'Black Leather'],
-      ['hair/lucia/e5b081a3', 'Peinado', 'Straight Classic', 'Jet Black']],
-      f: 'El peinado es de los normales: búscalo en cualquier peluquería, entre $62 y $69 según las guías.'},
+      ['hair/lucia/e5b081a3', 'Peinado', 'Straight Classic', 'Jet Black', 'Cualquier peluquería, $69']],
+      f: 'El peinado está en la pestaña Standard.'},
     {id: 'a-kiryu', q: 'Jason', n: 'Kiryu, para Jason', t: 'Guardé el look de Kiryu', piezas: [
       ['jason/dd87277f', 'Saco', 'Single Breasted Blazer', 'Taupe', 'Nola, $569'],
       ['jason/3b48e5a6', 'Camisa', 'Slim Fit Long Sleeve Shirt', 'Burgundy Satin', 'Nola, $279'],
@@ -35,8 +35,23 @@
       ['lucia/f92f9309', 'Blusa', 'Long Sleeve Satin Blouse', 'White'],
       ['lucia/a86884d4', 'Pantalón', 'Wide Leg Dress Pants', 'Black Pinstripe'],
       ['lucia/e89c5f5f', 'Zapatos', 'Pointed Toe Court Shoes', 'Black Patent Leather'],
-      ['hair/lucia/bf6ff707', 'Peinado', 'Sleek Bun', 'Intense Dark Brown']],
-      f: 'Ya tienes toda la ropa y el peinado. Los zapatos son los de charol, no los de encaje.'},
+      ['hair/lucia/bf6ff707', 'Peinado', 'Sleek Bun', 'Intense Dark Brown', 'Cualquier peluquería, $77']],
+      f: 'Ya tienes toda la ropa. El peinado hay que pagarlo otra vez, porque el juego solo guarda el que lleva puesto. Los zapatos son los de charol, no los de encaje.'},
+    {id: 'a-burdeos-jason', q: 'Jason', n: 'Noche burdeos de Jason', t: 'Guardé Noche burdeos de Jason', joyas: true, piezas: [
+      ['jason/b718d853', 'Saco', 'Single Breasted Blazer', 'Black & Gold Jacquard', 'Ferruccio Tucci, $1,400'],
+      ['jason/3b48e5a6', 'Camisa', 'Slim Fit Long Sleeve Shirt', 'Burgundy Satin', 'Nola, $279. Es la misma de Kiryu'],
+      ['jason/0e4ce3c3', 'Pantalón', 'Relaxed Pressed Crease Pants', 'Black Satin', 'Te lo da la misión Ocean Beach'],
+      ['jason/aa3d323f', 'Zapatos', 'Leather Oxfords', 'Black Patent', 'Te los da la misión Lawyer Up'],
+      ['jason/e7847a6b', 'Reloj', 'Triple Chronograph Watch', 'Gold Chainlink', 'Nola, $1,889'],
+      ['hair/jason/ae893a57', 'Peinado', 'Short Slick Back', 'Dark Brown', 'A Better You, AU Courant o Hair By Clair, $105']],
+      f: 'Déjalo para el final: el pantalón y los zapatos no se compran, llegan con la historia. La barba no cambia.'},
+    {id: 'a-burdeos-lucia', q: 'Lucia', n: 'Noche burdeos de Lucia', t: 'Guardé Noche burdeos de Lucia', joyas: true, piezas: [
+      ['lucia/e9fc5726', 'Vestido', 'Peep Hole Halter Mini Dress', 'Burgundy', 'This / That, en Ocean Beach o Decor District, $315'],
+      ['lucia/fa01d66f', 'Tacones', 'Ankle Strap Stilettos', 'Black Leather'],
+      ['lucia/4f4a1246', 'Aros', 'Large Hoop Earrings', 'Gold'],
+      ['lucia/6e374980', 'Esclavas', 'Triple Bangle Set', 'Gold', 'Bargain World, $15'],
+      ['hair/lucia/bf6ff707', 'Peinado', 'Sleek Bun', 'Intense Dark Brown', 'Cualquier peluquería, $77']],
+      f: 'Los tacones y los aros ya los tienes. Lleva el mismo peinado que Kaoru: haz los dos seguidos y lo pagas una vez.'},
   ];
   // peinados cuyo broche no se puede colocar en el visor 3D: hacen falta capturas del juego (los ejemplos vienen en el zip de modelos)
   const BROCHES = [
@@ -84,7 +99,7 @@
     <p class="mp-aviso">Todavía no uses los looks listos de la app: primero guarda estos atuendos en el juego y espera a que Claude te confirme.</p>
     ${TRAJES.map(x => `<section><h3>${x.n}</h3><p>Ponle todo esto y guárdalo como atuendo en su clóset.</p><div class="pc">
       <ul class="pc-piezas">${x.piezas.map(([foto, que, t, color, donde]) => `<li><img data-pc-foto="${foto}" alt="" hidden><span><b>${que}</b><strong>${t}</strong><span>${color}</span>${donde ? `<span>${donde}</span>` : ''}</span></li>`).join('')}</ul>
-      <p>${x.f}</p><p>Las fotos del pelo muestran la forma, no el color.</p><p>El look va sin joyas. Si te gustan, déjaselas y coméntalo.</p>${casilla(x)}${nota(x)}</div></section>`).join('')}
+      <p>${x.f}</p><p>Las fotos del pelo muestran la forma, no el color.</p>${x.joyas ? '' : '<p>El look va sin joyas. Si te gustan, déjaselas y coméntalo.</p>'}${casilla(x)}${nota(x)}</div></section>`).join('')}
     <section><h3>Fotos de peinados de Lucia</h3>
       <p>A estos ${BROCHES.length} les falta el broche en el visor 3D. Con capturas del juego Claude puede ver dónde va. Son opcionales: con uno ya ayudas.</p>
       <ul class="pc-como"><li>Toma 4 capturas como las del ejemplo: de frente, de cada lado y por atrás.</li><li>Acerca la cámara hasta que la cabeza llene casi toda la imagen, con buena luz, sin sombrero y sin HDR.</li><li>Toma una más, bien de cerca, del broche. En el ejemplo no sale porque es justo lo que falta.</li><li>Pásale las capturas a Claude en el chat. El botón de abajo solo manda texto.</li></ul>
@@ -92,7 +107,7 @@
       <p><b>Dónde:</b> ${x.d}</p>${x.p ? `<p><b>Precio:</b> ${x.p}</p>` : ''}${x.f ? `<p>${x.f}</p>` : ''}${nota(x)}</li>`).join('')}</ul></section>
     <section><h3>Después</h3><ul class="mp-lista">${PASOS.map(x => `<li>${casilla(x)}</li>`).join('')}</ul>${nota(GENERAL)}</section>
     <p class="pc-falta" data-pc-aviso hidden></p><button type="button" class="mp-b mp-1" data-pc-manda>Mandar a mi laptop</button><p class="mp-aviso" role="status" data-pc-estado hidden></p>
-    <p class="mp-pie">Los lugares y precios vienen de guías de internet y no todas coinciden. Si algo no está ahí, anota dónde lo encontraste.</p>
+    <p class="mp-pie">Los lugares y precios vienen de GTA Fits, GTA6Guides, How To Video Game, AllThings.How y Dexerto, y no todos coinciden. Si algo no está ahí, anota dónde lo encontraste.</p>
     <button type="button" class="mp-b" data-pc-cierra>Cerrar</button></div>`;
   document.body.append(dlg);
   for (const a of dlg.querySelectorAll('[data-pc-nota]')) a.value = notas[a.dataset.pcNota] || '';
